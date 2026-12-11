@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Soft-Serve Profit Calculator</title>
+<meta name="claude:search" content="An interactive profit and break-even calculator for a small soft-serve ice cream outlet. You edit rent (fixed or percent of sales), add or remove fixed costs and change daily orders to see profit, cash in hand, why a loss happens and when your money comes back. Warm cream and pink design with big numbers and charts; also known as a break-even calculator or business what-if tool.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--pink:#E8456B;--pink2:#FDE7EE;--choc:#4A2C1D;--grey:#8a7667;--cream:#FFF8F1;--card:#fff;--line:#EFE1D2;--green:#1E8449;--red:#C0392B;--amber:#C99A1E;--shadow:0 6px 24px rgba(74,44,29,.07)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(1200px 500px at 85% -10%,#FFE3EA 0,transparent 60%),var(--cream);color:var(--choc);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px 60px}
+header.top{padding:22px 0 10px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.5px}
+h1 span{color:var(--pink)}
+.sub{color:var(--grey);font-size:13.5px;margin-top:3px}
+.btn{border:1px solid var(--line);background:#fff;color:var(--choc);padding:8px 14px;border-radius:10px;font:600 13px Inter;cursor:pointer}
+.btn:hover{border-color:var(--pink);color:var(--pink)}
+.kpis{position:sticky;top:0;z-index:20;background:linear-gradient(var(--cream) 80%,transparent);padding:10px 0 14px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpi{background:var(--card);border-radius:16px;padding:14px 18px;box-shadow:var(--shadow);border:1px solid var(--line);position:relative;overflow:hidden}
+.kpi:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--pink)}
+.kpi.good:before{background:var(--green)}.kpi.bad:before{background:var(--red)}
+.kpi .l{font-size:11.5px;text-transform:uppercase;letter-spacing:.7px;color:var(--grey);font-weight:700}
+.kpi .v{font-size:31px;font-weight:800;letter-spacing:-1px;margin-top:2px;line-height:1.1}
+.kpi .s{font-size:12.5px;color:var(--grey);margin-top:3px}
+.good .v,.pos{color:var(--green)}.bad .v,.neg{color:var(--red)}
+.grid{display:grid;grid-template-columns:400px 1fr;gap:18px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow);margin-bottom:18px}
+.card h2{margin:0 0 4px;font-size:16px;font-weight:800}
+.card .hint{font-size:12.5px;color:var(--grey);margin-bottom:12px}
+label.f{display:block;font-size:12.5px;font-weight:600;color:var(--grey);margin:12px 0 5px}
+.in{display:flex;align-items:center;background:#FFF9E5;border:1.5px solid #F2DFA6;border-radius:11px;padding:0 10px;transition:.15s}
+.in:focus-within{border-color:var(--pink);background:#fff;box-shadow:0 0 0 3px var(--pink2)}
+.in span{color:var(--grey);font-weight:600;font-size:14px}
+.in input{border:0;background:transparent;outline:0;font:700 16px Inter;color:#1F3FBF;padding:10px 6px;width:100%;min-width:0}
+.big input{font-size:22px}
+input[type=range]{width:100%;accent-color:var(--pink);margin:8px 0 0}
+.seg{display:flex;background:#F6EBDD;border-radius:11px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:transparent;padding:8px;border-radius:9px;font:700 13px Inter;color:var(--grey);cursor:pointer}
+.seg button.on{background:#fff;color:var(--pink);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.row{display:grid;grid-template-columns:22px 1fr 118px 26px;gap:8px;align-items:center;margin-bottom:8px}
+.row input[type=text]{border:1.5px solid var(--line);border-radius:9px;padding:8px 9px;font:600 13.5px Inter;color:var(--choc);min-width:0;width:100%}
+.row .in{padding:0 7px}.row .in input{font-size:14.5px;padding:8px 4px}
+.row input[type=checkbox]{accent-color:var(--pink);width:17px;height:17px}
+.row.off input[type=text],.row.off .in{opacity:.4}
+.x{border:0;background:transparent;color:#bbb;font-size:18px;cursor:pointer}.x:hover{color:var(--red)}
+.tag{font-size:10px;background:var(--pink2);color:var(--pink);padding:2px 6px;border-radius:6px;font-weight:700;margin-left:4px}
+.total{display:flex;justify-content:space-between;align-items:baseline;border-top:2px dashed var(--line);margin-top:10px;padding-top:10px;font-weight:800}
+.total b{font-size:22px}
+.add{width:100%;border:1.5px dashed #E8B7C4;background:#fff;color:var(--pink);padding:9px;border-radius:10px;font:700 13px Inter;cursor:pointer;margin-top:4px}
+.add:hover{background:var(--pink2)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.verdict{border-radius:14px;padding:14px 16px;font-size:14.5px;line-height:1.55;margin-bottom:14px}
+.verdict.good{background:#EAF7EF;border:1px solid #BFE5CD}.verdict.bad{background:#FDECEA;border:1px solid #F3C4BE}
+.verdict b{font-weight:800}
+.wf{display:grid;grid-template-columns:150px 1fr 110px;gap:10px;align-items:center;font-size:13px;margin:6px 0}
+.wf .bar{height:20px;border-radius:6px;min-width:2px}
+.wf .n{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.wf.sum{border-top:1px solid var(--line);padding-top:8px;font-weight:800}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{background:#FFF3EC;border-radius:10px;padding:8px 12px;font-size:12.5px}.chip b{display:block;font-size:16px}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th{background:var(--pink);color:#fff;padding:8px 10px;text-align:right;font-weight:700;font-size:12px}
+th:first-child,td:first-child{text-align:left}
+td{padding:7px 10px;text-align:right;border-bottom:1px solid #F4EADF}
+tr.hl td{background:#FFF3EC;font-weight:800}
+tr:nth-child(even) td{background:#FFFBF7}tr.hl:nth-child(even) td{background:#FFF3EC}
+.sc{overflow-x:auto}
+svg text{font-family:Inter,sans-serif}
+.note{font-size:12px;color:var(--grey);margin-top:10px;line-height:1.5}
+.adv summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--grey)}
+@media(max-width:1000px){.grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}.kpi .v{font-size:25px}}
+@media(max-width:520px){.kpis{gap:8px}.kpi{padding:10px 12px}.kpi .v{font-size:21px}.wf{grid-template-columns:100px 1fr 85px}.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div><h1>Soft-Serve <span>Profit Calculator</span></h1><div class="sub">Change anything in the yellow boxes. Every number updates instantly. All amounts in ₹, no GST unless you switch it on.</div></div>
+  <div><button class="btn" id="reset">↺ Reset to my plan</button></div>
+</header>
+
+<div class="kpis" id="kpis"></div>
+
+<div class="grid">
+<div id="left">
+  <div class="card">
+    <h2>1 · Orders per day</h2><div class="hint">One order = one serving. Your plan is 200, maximum 300.</div>
+    <div class="in big"><input id="orders" type="number" min="0" step="1"><span>orders / day</span></div>
+    <input id="ordersR" type="range" min="0" max="500" step="1">
+    <div class="two">
+      <div><label class="f">Trading days per month</label><div class="in"><input id="days" type="number" min="1" max="31"></div></div>
+      <div><label class="f">Plan orders (to measure the hit)</label><div class="in"><input id="plan" type="number" min="0"></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2 · Rent</h2><div class="hint">Switch between a fixed amount and a share of your sales.</div>
+    <div class="seg" id="rentMode"><button data-m="fixed">Fixed ₹ per month</button><button data-m="pct">% of sales</button></div>
+    <label class="f" id="rentLbl">Rent per month</label>
+    <div class="in big"><span id="rentUnit">₹</span><input id="rent" type="number" min="0" step="any"></div>
+    <div class="chips" id="rentQuick"></div>
+  </div>
+
+  <div class="card">
+    <h2>3 · Other fixed costs</h2><div class="hint">Tick to include, rename, change, delete or add your own.</div>
+    <div id="rows"></div>
+    <button class="add" id="addRow">+ Add a fixed cost</button>
+    <div class="total"><span>Fixed costs (without % rent)</span><b id="fixTot"></b></div>
+  </div>
+
+  <div class="card">
+    <h2>4 · Your money in the business</h2><div class="hint">Used for “money back” and “cash needed”.</div>
+    <label class="f" style="margin-top:0">Set-up: machine, deposit, equipment, fit-out</label><div class="in"><span>₹</span><input id="setup" type="number" min="0"></div>
+    <label class="f">…of which refundable rent deposit</label><div class="in"><span>₹</span><input id="deposit" type="number" min="0"></div>
+    <label class="f">Cash reserve for slow months</label><div class="in"><span>₹</span><input id="reserve" type="number" min="0"></div>
+    <div class="total"><span>Total funding</span><b id="fund"></b></div>
+  </div>
+
+  <div class="card">
+    <details class="adv"><summary>Price and food cost (advanced)</summary>
+      <div class="hint" style="margin-top:8px">From your menu and sales mix: average ₹47.10 sold, ₹20.68 to make (recipe costs, 8% wastage). Leave as is unless prices change.</div>
+      <label class="f">Average price per order</label><div class="in"><span>₹</span><input id="price" type="number" step="any"></div>
+      <label class="f">Food and packaging cost per order</label><div class="in"><span>₹</span><input id="cogs" type="number" step="any"></div>
+      <label class="f">GST charged (0 = none)</label><div class="in"><input id="gst" type="number" step="any" min="0"><span>%</span></div>
+      <div class="note">With GST, the price you keep is price ÷ (1 + GST). Prices on the board stay the same.</div>
+    </details>
+  </div>
+</div>
+
+<div id="right">
+  <div class="card" id="whyCard">
+    <h2>Where each month's money goes</h2><div class="hint" id="whySub"></div>
+    <div class="verdict" id="verdict"></div>
+    <div id="wf"></div>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <div class="card">
+    <h2>Profit at every level of orders</h2><div class="hint">The line crosses zero at your break-even. The dot is where you are now.</div>
+    <div id="chart"></div>
+  </div>
+
+  <div class="card">
+    <h2>Compare the rent options at your orders</h2><div class="hint">Same orders and costs, only the rent changes. Your current rent is highlighted.</div>
+    <div class="sc" id="rentCmp"></div>
+  </div>
+
+  <div class="card">
+    <h2>Orders per day, one by one</h2><div class="hint">Profit or loss each month, and when your funding comes back.</div>
+    <div class="sc" id="ladder"></div>
+  </div>
+
+  <div class="card">
+    <h2>A year with seasons</h2><div class="hint">Peak April–June, weak Oct–Dec (my estimate). The pattern is scaled so the year averages your orders per day.</div>
+    <div id="year"></div>
+    <div class="sc" id="yearT"></div>
+    <div class="note">Modelled from your inputs, not a forecast. Replace the seasonal shape, the sales mix behind ₹47.10 and electricity with measured data after a demo and a footfall count.</div>
+  </div>
+</div>
+</div>
+</div>
+
+<script>
+const DEF={orders:200,plan:200,days:30,rentMode:"fixed",rent:50000,
+ items:[
+  {n:"Two employees",v:24000,on:1},{n:"Founder salary (you)",v:25000,on:1,owner:1},{n:"Electricity",v:10000,on:1},
+  {n:"Water, internet, POS software",v:2500,on:1},{n:"Maintenance",v:5000,on:1},{n:"Cleaning",v:1500,on:1},
+  {n:"Marketing after launch",v:3000,on:1},{n:"Other",v:3000,on:1}],
+ setup:1065000,deposit:300000,reserve:150000,price:47.1,cogs:20.678077285714288,gst:0};
+const SEAS=[160,180,230,280,300,260,200,190,180,160,140,150],MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+let S=load()||clone(DEF);
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function load(){try{const s=JSON.parse(localStorage.getItem("softserve_calc_v1"));return s&&s.items?s:null}catch(e){return null}}
+function save(){try{localStorage.setItem("softserve_calc_v1",JSON.stringify(S))}catch(e){}}
+const $=id=>document.getElementById(id);
+const N=x=>Number.isFinite(+x)?+x:0;
+const inr=(x,sign)=>{const r=Math.round(x);const s=Math.abs(r).toLocaleString("en-IN");return (r<0?"−":(sign&&r>0?"+":""))+"₹"+s};
+const f1=x=>x.toFixed(1);
+
+// ---------- model
+function net(){return N(S.price)/(1+N(S.gst)/100)}
+function model(o,rentMode,rent){
+  rentMode=rentMode||S.rentMode;rent=rent==null?N(S.rent):rent;
+  const d=N(S.days),n=net(),cg=N(S.cogs);
+  const pct=rentMode==="pct"?rent/100:0, fixedRent=rentMode==="fixed"?rent:0;
+  const keep=n*(1-pct)-cg;
+  const other=S.items.reduce((a,i)=>a+(i.on?N(i.v):0),0);
+  const owner=S.items.reduce((a,i)=>a+(i.on&&i.owner?N(i.v):0),0);
+  const fixed=other+fixedRent;
+  const m=o*d, sales=m*n, food=m*cg, rentAmt=m*n*pct+fixedRent;
+  const profit=m*keep-fixed;
+  const be=keep>0?fixed/(keep*d):Infinity;
+  return {o,m,sales,food,rentAmt,keep,fixed,other,owner,profit,cash:profit+owner,be,pct,fixedRent};
+}
+const fund=()=>N(S.setup)+N(S.reserve);
+function back(p){return p>0?fund()/p:Infinity}
+function backTxt(mo){if(!isFinite(mo))return "never";if(mo>240)return "20+ years";return mo<24?f1(mo)+" months":Math.round(mo)+" months ("+f1(mo/12)+" yrs)"}
+
+// ---------- inputs wiring
+function bind(id,key,cb){const el=$(id);el.value=S[key];el.addEventListener("input",()=>{S[key]=el.value===""?0:+el.value;if(cb)cb();update()})}
+function init(){
+  bind("orders","orders",()=>$("ordersR").value=S.orders);bind("plan","plan");bind("days","days");bind("rent","rent");
+  bind("setup","setup");bind("deposit","deposit");bind("reserve","reserve");bind("price","price");bind("cogs","cogs");bind("gst","gst");
+  $("ordersR").value=S.orders;
+  $("ordersR").addEventListener("input",e=>{S.orders=+e.target.value;$("orders").value=S.orders;update()});
+  document.querySelectorAll("#rentMode button").forEach(b=>b.onclick=()=>{S.rentMode=b.dataset.m;if(S.rentMode==="pct"&&S.rent>100)S.rent=12;if(S.rentMode==="fixed"&&S.rent<=100)S.rent=50000;$("rent").value=S.rent;update()});
+  $("addRow").onclick=()=>{S.items.push({n:"New cost",v:0,on:1});rows();update();const t=document.querySelectorAll("#rows input[type=text]");t[t.length-1].select()};
+  $("reset").onclick=()=>{S=clone(DEF);save();location.reload()};
+  rows();update();
+}
+function rows(){
+  const box=$("rows");box.innerHTML="";
+  S.items.forEach((it,i)=>{
+    const r=document.createElement("div");r.className="row"+(it.on?"":" off");
+    r.innerHTML=`<input type="checkbox" ${it.on?"checked":""}><input type="text" value="${it.n.replace(/"/g,"&quot;")}"><div class="in"><span>₹</span><input type="number" min="0" value="${it.v}"></div><button class="x" title="Delete">×</button>`;
+    const [cb,tx,,del]=[r.children[0],r.children[1],r.children[2],r.children[3]],num=r.querySelector("input[type=number]");
+    cb.onchange=()=>{it.on=cb.checked?1:0;r.classList.toggle("off",!it.on);update()};
+    tx.oninput=()=>{it.n=tx.value;update()};
+    num.oninput=()=>{it.v=num.value===""?0:+num.value;update()};
+    del.onclick=()=>{S.items.splice(i,1);rows();update()};
+    box.appendChild(r);
+  });
+}
+
+// ---------- render
+function update(){
+  save();
+  const M=model(S.orders), P=model(N(S.plan));
+  $("fixTot").textContent=inr(M.other);
+  $("fund").textContent=inr(fund());
+  $("rentUnit").textContent=S.rentMode==="pct"?"%":"₹";
+  $("rentLbl").textContent=S.rentMode==="pct"?"Rent as a share of your sales (e.g. 12)":"Rent per month";
+  document.querySelectorAll("#rentMode button").forEach(b=>b.classList.toggle("on",b.dataset.m===S.rentMode));
+  const q=$("rentQuick");q.innerHTML="";
+  (S.rentMode==="pct"?[[10,"10%"],[11,"11%"],[12,"12%"]]:[[40000,"₹40,000"],[45000,"₹45,000"],[50000,"₹50,000"],[60000,"₹60,000"]]).forEach(([v,t])=>{
+    const b=document.createElement("button");b.className="btn";b.textContent=t;b.onclick=()=>{S.rent=v;$("rent").value=v;update()};q.appendChild(b)});
+
+  const bad=M.profit<0, hit=(M.o-N(S.plan))*N(S.days)*M.keep, pb=back(M.profit);
+  const beUp=isFinite(M.be)?Math.ceil(M.be):null;
+  $("kpis").innerHTML=
+   kpi(beUp===null?"never":beUp,"Break-even orders / day",beUp===null?"each order loses money":(M.o>=beUp?"You are "+(M.o-beUp)+" above it":"You are "+(beUp-M.o)+" short"),M.o>=beUp&&beUp!==null?"good":"bad")+
+   kpi(inr(M.profit,true),"Profit / loss per month","after paying everyone, incl. you",bad?"bad":"good")+
+   kpi(inr(M.cash,true),"Cash in your hand / month","profit + your own salary of "+inr(M.owner),M.cash<0?"bad":"good")+
+   kpi(backTxt(pb),"Funding comes back in",isFinite(pb)&&pb<=240?"≈ "+Math.round(pb*N(S.days)/7)+" weeks · on "+inr(fund()):"on "+inr(fund())+" at "+S.orders+" orders / day",isFinite(pb)&&pb<=36?"good":"bad");
+
+  // ---- why
+  const n=net(),pctShare=M.fixedRent/(M.fixed||1);
+  const keptBeforeFixed=M.m*M.keep+M.fixedRent*0; // after food and % rent
+  const kept=M.sales-M.food-(M.pct?M.rentAmt:0);
+  let v="";
+  if(bad){
+    const short=-M.profit;
+    const items=[...S.items.filter(i=>i.on&&N(i.v)>0).map(i=>({n:i.n,v:N(i.v)})),...(M.fixedRent?[{n:"Rent",v:M.fixedRent}]:[])].sort((a,b)=>b.v-a.v);
+    const extra=Math.ceil(short/(M.keep*N(S.days)));
+    v=`<b>You lose ${inr(short)} a month.</b> At ${S.orders} orders a day you keep ${inr(kept)} after food${M.pct?" and rent":""}, but fixed costs are ${inr(M.fixed)}. `+
+      (items.length?`The biggest fixed cost is <b>${items[0].n} (${inr(items[0].v)})</b>${M.fixedRent&&items[0].n!=="Rent"?`; rent is ${inr(M.fixedRent)}, ${Math.round(M.fixedRent/M.fixed*100)}% of fixed costs`:""}. `:"")+
+      (isFinite(M.keep)&&M.keep>0?`You need <b>${extra} more orders a day</b> (${beUp} in total) to stop losing. Without rent you would ${M.profit+M.fixedRent>=0?"be profitable at +"+inr(M.profit+M.fixedRent):"still lose "+inr(-(M.profit+M.fixedRent))}.`:"")
+  }else{
+    v=`<b>You earn ${inr(M.profit)} a month</b> after every cost, plus your own salary of ${inr(M.owner)}, so <b>${inr(M.cash)}</b> reaches your hand. `+
+      `You are ${M.o-beUp} order${M.o-beUp==1?"":"s"} a day above break-even. Every order a day you miss costs ${inr(M.keep*N(S.days))} a month; losing 20% of orders costs ${inr(0.2*M.o*N(S.days)*M.keep)}.`
+  }
+  v+=` Against your plan of ${S.plan}/day this level is <b class="${hit<0?"neg":"pos"}">${inr(hit,true)}</b> a month.`;
+  const vb=$("verdict");vb.className="verdict "+(bad?"bad":"good");vb.innerHTML=v;
+  $("whySub").textContent=`${S.orders} orders a day × ${S.days} days = ${(M.m).toLocaleString("en-IN")} orders a month`;
+
+  // waterfall
+  const rowsW=[["Sales",M.sales,"#E8456B","+"],["Food & packaging",-M.food,"#C0392B"]];
+  if(M.pct)rowsW.push(["Rent ("+S.rent+"% of sales)",-M.rentAmt,"#C99A1E"]);
+  if(M.fixedRent)rowsW.push(["Rent",-M.fixedRent,"#C99A1E"]);
+  const w1=rowsW.concat([["Left after food"+(M.pct?" & rent":""),kept-M.fixedRent*0-(M.fixedRent?M.fixedRent*0:0),"#1E8449","sum"]]);
+  // restructure: show left before fixed costs, then each fixed cost, then profit
+  const arr=[["Sales",M.sales,"#E8456B"],["− Food & packaging",-M.food,"#C0392B"]];
+  if(M.pct)arr.push(["− Rent "+S.rent+"%",-M.rentAmt,"#C99A1E"]);
+  arr.push(["= Left to cover fixed costs",kept,"#1E8449","sum"]);
+  if(M.fixedRent)arr.push(["− Rent",-M.fixedRent,"#C99A1E"]);
+  S.items.filter(i=>i.on&&N(i.v)>0).forEach(i=>arr.push(["− "+i.n,-N(i.v),"#B08A78"]));
+  arr.push([bad?"= Loss":"= Profit",M.profit,bad?"#C0392B":"#1E8449","sum"]);
+  const mx=Math.max(...arr.map(a=>Math.abs(a[1])),1);
+  $("wf").innerHTML=arr.map(a=>`<div class="wf ${a[3]||""}"><div>${a[0]}</div><div><div class="bar" style="width:${Math.max(1,Math.abs(a[1])/mx*100)}%;background:${a[2]}"></div></div><div class="n ${a[1]<0&&a[3]?"neg":""}">${inr(a[1])}</div></div>`).join("");
+  const fx=M.fixed||1;
+  $("chips").innerHTML=
+   chip("₹"+M.keep.toFixed(2),"you keep per order"+(M.pct?" (after rent %)":""))+
+   chip(inr(M.fixed/N(S.days)),"fixed cost to cover each day")+
+   chip(inr(M.profit/N(S.days),true),"profit / loss per day")+
+   chip(inr(M.profit*12,true),"per year at this pace");
+
+  // chart
+  drawChart(M);
+
+  // rent compare
+  const opts=[["Fixed ₹50,000","fixed",50000],["Fixed ₹45,000","fixed",45000],["Fixed ₹40,000","fixed",40000],["12% of sales","pct",12]];
+  const cur=["Your rent ("+(S.rentMode==="pct"?S.rent+"%":inr(N(S.rent)))+")",S.rentMode,N(S.rent)];
+  let t=`<table><tr><th>Rent</th><th>Break-even / day</th><th>Profit / month</th><th>Cash in hand / month</th><th>Funding back</th></tr>`;
+  [cur,...opts].forEach((o,i)=>{const m=model(S.orders,o[1],o[2]);const b=back(m.profit);
+    t+=`<tr class="${i==0?"hl":""}"><td>${o[0]}</td><td>${isFinite(m.be)?Math.ceil(m.be):"never"}</td><td class="${m.profit<0?"neg":"pos"}">${inr(m.profit,true)}</td><td>${inr(m.cash,true)}</td><td>${backTxt(b)}</td></tr>`});
+  $("rentCmp").innerHTML=t+"</table>";
+
+  // ladder
+  let L=`<table><tr><th>Orders / day</th><th>Sales / month</th><th>Profit / month</th><th>Hit vs plan</th><th>Funding back</th></tr>`;
+  const lv=[];for(let o=50;o<=400;o+=25)lv.push(o);
+  if(!lv.includes(+S.orders))lv.push(+S.orders);lv.sort((a,b)=>a-b);
+  lv.forEach(o=>{const m=model(o);const h=(o-N(S.plan))*N(S.days)*m.keep;
+    L+=`<tr class="${o==+S.orders?"hl":""}"><td>${o}${o==+S.orders?" ◀":""}</td><td>${inr(m.sales)}</td><td class="${m.profit<0?"neg":"pos"}">${inr(m.profit,true)}</td><td class="${h<0?"neg":"pos"}">${inr(h,true)}</td><td>${backTxt(back(m.profit))}</td></tr>`});
+  $("ladder").innerHTML=L+"</table>";
+
+  year();
+}
+function kpi(v,l,s,c){return `<div class="kpi ${c}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`}
+function chip(b,t){return `<div class="chip"><b>${b}</b>${t}</div>`}
+
+function drawChart(M){
+  const W=720,H=300,pl=62,pr=14,pt=14,pb=34,xmax=400;
+  const pts=[];for(let o=0;o<=xmax;o+=5)pts.push([o,model(o).profit]);
+  const ys=pts.map(p=>p[1]).concat([M.profit]);const lo=Math.min(...ys,0),hi=Math.max(...ys,1);
+  const X=o=>pl+o/xmax*(W-pl-pr),Y=v=>pt+(hi-v)/(hi-lo)*(H-pt-pb);
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%">`;
+  const step=niceStep((hi-lo)/5);
+  for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step){s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v==0?"#4A2C1D":"#F0E4D6"}" stroke-width="${v==0?1.4:1}"/><text x="${pl-8}" y="${Y(v)+4}" font-size="11" fill="#8a7667" text-anchor="end">${v==0?"0":short(v)}</text>`}
+  for(let o=0;o<=xmax;o+=50)s+=`<text x="${X(o)}" y="${H-12}" font-size="11" fill="#8a7667" text-anchor="middle">${o}</text>`;
+  s+=`<text x="${(pl+W-pr)/2}" y="${H-0}" font-size="11" fill="#8a7667" text-anchor="middle">orders per day</text>`;
+  // loss/profit fill
+  const z=Y(0);
+  const path=pts.map((p,i)=>(i?"L":"M")+X(p[0]).toFixed(1)+" "+Y(p[1]).toFixed(1)).join("");
+  s+=`<defs><clipPath id="up"><rect x="0" y="0" width="${W}" height="${z}"/></clipPath><clipPath id="dn"><rect x="0" y="${z}" width="${W}" height="${H}"/></clipPath></defs>`;
+  const area=path+`L${X(xmax)} ${z}L${X(0)} ${z}Z`;
+  s+=`<path d="${area}" fill="#1E8449" opacity=".16" clip-path="url(#up)"/><path d="${area}" fill="#C0392B" opacity=".16" clip-path="url(#dn)"/>`;
+  s+=`<path d="${path}" fill="none" stroke="#E8456B" stroke-width="3" stroke-linejoin="round"/>`;
+  if(isFinite(M.be)&&M.be<=xmax){s+=`<line x1="${X(M.be)}" x2="${X(M.be)}" y1="${pt}" y2="${H-pb}" stroke="#C99A1E" stroke-dasharray="4 4"/><text x="${X(M.be)+5}" y="${pt+12}" font-size="11.5" font-weight="700" fill="#9a7712">break-even ${Math.ceil(M.be)}</text>`}
+  const px=X(Math.min(M.o,xmax)),py=Y(M.profit);
+  s+=`<circle cx="${px}" cy="${py}" r="8" fill="#fff" stroke="${M.profit<0?"#C0392B":"#1E8449"}" stroke-width="4"/><text x="${px}" y="${py-14}" font-size="12" font-weight="800" fill="${M.profit<0?"#C0392B":"#1E8449"}" text-anchor="${M.o>xmax*.8?"end":"middle"}">${inr(M.profit,true)}</text>`;
+  $("chart").innerHTML=s+"</svg>";
+}
+function niceStep(x){const p=Math.pow(10,Math.floor(Math.log10(x||1)));const m=x/p;return (m<1.5?1:m<3.5?2:m<7.5?5:10)*p}
+function short(v){const a=Math.abs(v);const s=a>=100000?(a/100000).toFixed(a%100000?1:0)+"L":a>=1000?Math.round(a/1000)+"k":a;return (v<0?"−":"")+"₹"+s}
+
+function year(){
+  const avg=SEAS.reduce((a,b)=>a+b)/12, k=N(S.orders)/avg;
+  let cum=0,rowsY=[],pbMonth=null,F=fund();
+  SEAS.forEach((d,i)=>{const m=model(d*k);cum+=m.profit;if(pbMonth===null&&cum>=F)pbMonth=i+1;rowsY.push({m:MON[i],d:d*k,p:m.profit,c:cum,s:m.sales})});
+  const W=720,H=230,pl=62,pr=10,pt=14,pb=28,bw=(W-pl-pr)/12;
+  const lo=Math.min(0,...rowsY.map(r=>r.p),...rowsY.map(r=>r.c)),hi=Math.max(1,...rowsY.map(r=>r.p),...rowsY.map(r=>r.c));
+  const Y=v=>pt+(hi-v)/(hi-lo)*(H-pt-pb);
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%">`;
+  const step=niceStep((hi-lo)/4);
+  for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v==0?"#4A2C1D":"#F0E4D6"}"/><text x="${pl-8}" y="${Y(v)+4}" font-size="10.5" fill="#8a7667" text-anchor="end">${v==0?"0":short(v)}</text>`;
+  rowsY.forEach((r,i)=>{const x=pl+i*bw+bw*.2,w=bw*.6;const y=Y(Math.max(r.p,0)),h=Math.abs(Y(r.p)-Y(0));
+    s+=`<rect x="${x}" y="${y}" width="${w}" height="${Math.max(h,1)}" rx="4" fill="${r.p<0?"#C0392B":"#E8456B"}" opacity=".85"/><text x="${x+w/2}" y="${H-9}" font-size="10.5" fill="#8a7667" text-anchor="middle">${r.m}</text>`});
+  const line=rowsY.map((r,i)=>(i?"L":"M")+(pl+i*bw+bw/2)+" "+Y(r.c)).join("");
+  s+=`<path d="${line}" fill="none" stroke="#4A2C1D" stroke-width="2.5"/>`;
+  if(F<=hi&&F>=lo)s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(F)}" y2="${Y(F)}" stroke="#1E8449" stroke-dasharray="5 4"/><text x="${pl+4}" y="${Y(F)-5}" font-size="10.5" font-weight="700" fill="#1E8449">funding ${short(F)}</text>`;
+  $("year").innerHTML=s+`</svg><div class="note" style="margin:0 0 10px">Pink bars = profit each month · dark line = running total since opening</div>`;
+  const tot=rowsY.reduce((a,r)=>a+r.p,0);
+  let t=`<table><tr><th>Month</th><th>Orders/day</th><th>Sales</th><th>Profit / loss</th><th>Running total</th></tr>`;
+  rowsY.forEach(r=>t+=`<tr><td>${r.m}</td><td>${Math.round(r.d)}</td><td>${inr(r.s)}</td><td class="${r.p<0?"neg":"pos"}">${inr(r.p,true)}</td><td class="${r.c<0?"neg":""}">${inr(r.c,true)}</td></tr>`);
+  t+=`<tr class="hl"><td>Year 1</td><td>${Math.round(N(S.orders))}</td><td>${inr(rowsY.reduce((a,r)=>a+r.s,0))}</td><td class="${tot<0?"neg":"pos"}">${inr(tot,true)}</td><td>${pbMonth?"funding back in month "+pbMonth:tot>0?"≈ "+f1(F/tot)+" years to get funding back":"never"}</td></tr></table>`;
+  $("yearT").innerHTML=t;
+}
+init();
+</script>
+</body>
+</html>
