@@ -164,7 +164,7 @@ tr:hover td{background:#FFF3EC!important}
   <div class="card" id="whyCard">
     <h2>Where each month's money goes</h2><div class="hint" id="whySub"></div>
     <div class="verdict" id="verdict"></div>
-    <div class="seg" id="viewSeg" style="max-width:300px;margin:4px 0 8px"><button type="button" data-v="flow">Flow chart</button><button type="button" data-v="funnel">Funnel</button></div>
+    <div class="seg" id="viewSeg" style="max-width:380px;margin:4px 0 8px"><button type="button" data-v="flow">Flow chart</button><button type="button" data-v="funnel">Funnel</button><button type="button" data-v="bars">Bars</button></div>
     <div id="flowBox"></div>
     <div class="chips" id="chips"></div>
   </div>
@@ -388,7 +388,7 @@ function update(){
 
   // waterfall
   document.querySelectorAll("#viewSeg button").forEach(x=>{x.classList.toggle("on",x.dataset.v===S.view);x.onclick=()=>{S.view=x.dataset.v;update()}});
-  $("flowBox").innerHTML=S.view==="funnel"?funnelSVG(M):sankeySVG(M);
+  $("flowBox").innerHTML=S.view==="funnel"?funnelSVG(M):S.view==="bars"?barsView(M):sankeySVG(M);
   const fx=M.fixed||1;
   $("chips").innerHTML=
    chip("₹"+M.keep.toFixed(2),"you keep per order"+(M.pct?" (after rent %)":""))+
@@ -457,6 +457,17 @@ function sankeySVG(M){
     const tx=n.x+NW+8,ty=n.y+n.h/2;const last=n.col===3;
     s+=`<text x="${tx}" y="${ty-3}" font-size="13.5" font-weight="800" fill="${n.color}" ${last?"":'stroke="#fff" stroke-width="4" paint-order="stroke"'}>${n.name}</text><text x="${tx}" y="${ty+12}" font-size="13" fill="#4A2C1D" ${last?"":'stroke="#fff" stroke-width="4" paint-order="stroke"'}>${inr(n.val)} · ${pc(n.val,sales)} of sales</text>`});
   return s+"</svg>"+`<div class="note" style="margin-top:2px">Ribbon thickness = rupees. Left to right: sales → food, rent and what is left → fixed costs and profit.${short>0?" The dark red block is the part of your fixed costs that sales do not cover; you fund it from your pocket or reserve.":""}</div>`;
+}
+function barsView(M){
+  const sales=M.sales,items=fixedList(M);
+  const kept=sales-M.food-(M.pct?M.rentAmt:0),prof=M.profit;
+  const arr=[["Sales",sales,CF.sales],["− Food & packaging",-M.food,CF.food]];
+  if(M.pct)arr.push(["− Rent "+S.rent+"%",-M.rentAmt,CF.rent]);
+  arr.push(["= Left to cover fixed costs",kept,CF.gross,1]);
+  items.forEach(x=>arr.push(["− "+x.n,-x.v,x.c]));
+  arr.push([prof<0?"= Loss":"= Profit",prof,prof<0?CF.food:CF.gross,1]);
+  const mx=Math.max(...arr.map(a=>Math.abs(a[1])),1);
+  return arr.map(a=>`<div class="wf ${a[3]?"sum":""}"><div>${a[0]}</div><div><div class="bar" style="width:${Math.max(1,Math.abs(a[1])/mx*100)}%;background:${a[2]}"></div></div><div class="n ${a[1]<0&&a[3]?"neg":""}">${inr(a[1])}</div></div>`).join("");
 }
 function funnelSVG(M){
   const sales=M.sales;if(sales<=0)return '<div class="note">Enter some orders to see the funnel.</div>';
