@@ -164,7 +164,8 @@ tr:hover td{background:#FFF3EC!important}
   <div class="card" id="whyCard">
     <h2>Where each month's money goes</h2><div class="hint" id="whySub"></div>
     <div class="verdict" id="verdict"></div>
-    <div id="wf"></div>
+    <div class="seg" id="viewSeg" style="max-width:300px;margin:4px 0 8px"><button type="button" data-v="flow">Flow chart</button><button type="button" data-v="funnel">Funnel</button></div>
+    <div id="flowBox"></div>
     <div class="chips" id="chips"></div>
   </div>
 
@@ -235,7 +236,7 @@ const DEF={orders:200,plan:200,days:30,rentMode:"fixed",rent:50000,
   {n:"Two employees",v:24000,on:1},{n:"Founder salary (you)",v:25000,on:1,owner:1},{n:"Electricity",v:10000,on:1},
   {n:"Water, internet, POS software",v:2500,on:1},{n:"Maintenance",v:5000,on:1},{n:"Cleaning",v:1500,on:1},
   {n:"Marketing after launch",v:3000,on:1},{n:"Other",v:3000,on:1}],
- setup:1065000,deposit:300000,reserve:150000,gst:0,
+ setup:1065000,deposit:300000,reserve:150000,gst:0,view:"flow",
  mix:[
   {n:"Cone (single / double flavour)",price:25,cost:13.554,share:22,k:"cone"},{n:"Cone parcel",price:25,cost:13.554,share:2,k:"cone"},
   {n:"Dip cone",price:30,cost:16.3188,share:16,k:"cone"},{n:"Ice cream cup 125 ml",price:40,cost:16.2,share:9},
@@ -381,19 +382,13 @@ function update(){
     v=`<b>You earn ${inr(M.profit)} a month</b> after every cost, plus your own salary of ${inr(M.owner)}, so <b>${inr(M.cash)}</b> reaches your hand. `+
       `You are ${M.o-beUp} order${M.o-beUp==1?"":"s"} a day above break-even. Every order a day you miss costs ${inr(M.keep*DAYS())} a month; losing 20% of orders costs ${inr(0.2*M.o*DAYS()*M.keep)}.`
   }
-  v+=` Against your plan of ${S.plan}/day this level is <b class="${hit<0?"neg":"pos"}">${inr(hit,true)}</b> a month.`;
+  v+=` Against your plan of ${S.plan}/day this level is ${Math.abs(hit)<1?"<b>exactly on plan</b>.":`<b class="${hit<0?"neg":"pos"}">${inr(hit,true)}</b> a month.`}`;
   const vb=$("verdict");vb.className="verdict "+(bad?"bad":"good");vb.innerHTML=v;
   $("whySub").textContent=`${S.orders} orders a day × ${S.days} days = ${(M.m).toLocaleString("en-IN")} orders a month`;
 
   // waterfall
-  const arr=[["Sales",M.sales,"#E8456B"],["− Food & packaging",-M.food,"#C0392B"]];
-  if(M.pct)arr.push(["− Rent "+S.rent+"%",-M.rentAmt,"#C99A1E"]);
-  arr.push(["= Left to cover fixed costs",kept,"#1E8449","sum"]);
-  if(M.fixedRent)arr.push(["− Rent",-M.fixedRent,"#C99A1E"]);
-  S.items.filter(i=>i.on&&N(i.v)>0).forEach(i=>arr.push(["− "+i.n,-N(i.v),"#B08A78"]));
-  arr.push([bad?"= Loss":"= Profit",M.profit,bad?"#C0392B":"#1E8449","sum"]);
-  const mx=Math.max(...arr.map(a=>Math.abs(a[1])),1);
-  $("wf").innerHTML=arr.map(a=>`<div class="wf ${a[3]||""}"><div>${a[0]}</div><div><div class="bar" style="width:${Math.max(1,Math.abs(a[1])/mx*100)}%;background:${a[2]}"></div></div><div class="n ${a[1]<0&&a[3]?"neg":""}">${inr(a[1])}</div></div>`).join("");
+  document.querySelectorAll("#viewSeg button").forEach(x=>{x.classList.toggle("on",x.dataset.v===S.view);x.onclick=()=>{S.view=x.dataset.v;update()}});
+  $("flowBox").innerHTML=S.view==="funnel"?funnelSVG(M):sankeySVG(M);
   const fx=M.fixed||1;
   $("chips").innerHTML=
    chip("₹"+M.keep.toFixed(2),"you keep per order"+(M.pct?" (after rent %)":""))+
@@ -422,6 +417,77 @@ function update(){
 
   mixView();
   year();
+}
+
+const CF={food:"#C0392B",rent:"#C99A1E",gross:"#1E8449",profit:"#1E8449",loss:"#7B1E14",fixed:"#D35D4A",sales:"#E8456B"};
+const BROWNS=["#B5655A","#C98073","#A8584F","#D99588","#9B4B43","#C27669","#B26E64","#CF8B7E","#A65F57","#BE7A6F"];
+function fixedList(M){return [...(M.fixedRent?[{n:"Rent",v:M.fixedRent,c:CF.rent}]:[]),...S.items.filter(i=>i.on&&N(i.v)>0).map(i=>({n:i.n,v:N(i.v)})).sort((a,b)=>b.v-a.v)].map((x,i)=>({...x,c:x.c||BROWNS[i%BROWNS.length]}))}
+const pc=(v,s)=>s>0?(v/s*100<10?(v/s*100).toFixed(1):Math.round(v/s*100))+"%":"–";
+function sankeySVG(M){
+  const sales=M.sales;if(sales<=0)return '<div class="note">Enter some orders to see the flow.</div>';
+  const items=fixedList(M),fixed=items.reduce((a,x)=>a+x.v,0);
+  const kept=Math.max(0,sales-M.food-(M.pct?M.rentAmt:0));
+  const short=Math.max(0,fixed-kept),prof=Math.max(0,kept-fixed);
+  const nd={},cols=[[],[],[],[]];
+  const add=(id,col,name,val,color,sub)=>{if(val<=0)return;nd[id]={id,col,name,val,color,sub};cols[col].push(nd[id])};
+  add("sales",0,"Sales",sales,CF.sales);
+  add("food",1,"Food & packaging",M.food,CF.food);
+  if(M.pct)add("rentp",1,"Rent ("+S.rent+"% of sales)",M.rentAmt,CF.rent);
+  add("gross",1,"Left to cover fixed costs",kept,CF.gross);
+  add("short",1,"Shortfall you must fund",short,CF.loss);
+  add("fixed",2,"Fixed costs",fixed,CF.fixed);
+  add("profit",2,"Profit",prof,CF.profit);
+  items.forEach((x,i)=>add("i"+i,3,x.n,x.v,x.c));
+  const links=[];const L=(s,t,v,c)=>{if(v>0&&nd[s]&&nd[t])links.push({s,t,v,c:c||nd[t].color})};
+  L("sales","food",M.food);if(M.pct)L("sales","rentp",M.rentAmt);L("sales","gross",kept);
+  L("gross","fixed",Math.min(kept,fixed),CF.fixed);L("gross","profit",prof);L("short","fixed",short,CF.loss);
+  items.forEach((x,i)=>L("fixed","i"+i,x.v));
+  const H0=330,sc=H0/sales,gap=12,minSlot=[0,34,34,28],X=[6,210,415,610],NW=14,W=880;
+  let Hmax=0;cols.forEach((c,ci)=>{let h=0;c.forEach(n=>{n.h=Math.max(n.val*sc,2);n.slot=Math.max(n.h,minSlot[ci]||34);h+=n.slot+gap});c.H=h-gap;Hmax=Math.max(Hmax,c.H)});
+  cols.forEach((c,ci)=>{let y=(Hmax-c.H)/2+10;c.forEach(n=>{n.x=X[ci];n.y=y+(n.slot-n.h)/2;y+=n.slot+gap;n.o=0;n.i=0})});
+  let s=`<svg viewBox="0 0 ${W} ${Hmax+30}" width="100%" role="img" aria-label="Flow of money from sales to costs and profit">`;
+  const ord=(a,b)=>a.t==="x";
+  links.sort((a,b)=>nd[a.t].y-nd[b.t].y);
+  links.forEach(l=>{const a=nd[l.s],b=nd[l.t],th=Math.max(l.v*sc,1.5);
+    const y0=a.y+a.o,y1=b.y+b.i;a.o+=th;b.i+=th;
+    const x0=a.x+NW,x1=b.x,xm=(x0+x1)/2;
+    s+=`<path d="M${x0} ${y0}C${xm} ${y0} ${xm} ${y1} ${x1} ${y1}L${x1} ${y1+th}C${xm} ${y1+th} ${xm} ${y0+th} ${x0} ${y0+th}Z" fill="${l.c}" opacity=".30"/>`});
+  Object.values(nd).forEach(n=>{
+    s+=`<rect x="${n.x}" y="${n.y}" width="${NW}" height="${n.h}" rx="3" fill="${n.color}"/>`;
+    const tx=n.x+NW+8,ty=n.y+n.h/2;const last=n.col===3;
+    s+=`<text x="${tx}" y="${ty-3}" font-size="13.5" font-weight="800" fill="${n.color}" ${last?"":'stroke="#fff" stroke-width="4" paint-order="stroke"'}>${n.name}</text><text x="${tx}" y="${ty+12}" font-size="13" fill="#4A2C1D" ${last?"":'stroke="#fff" stroke-width="4" paint-order="stroke"'}>${inr(n.val)} · ${pc(n.val,sales)} of sales</text>`});
+  return s+"</svg>"+`<div class="note" style="margin-top:2px">Ribbon thickness = rupees. Left to right: sales → food, rent and what is left → fixed costs and profit.${short>0?" The dark red block is the part of your fixed costs that sales do not cover; you fund it from your pocket or reserve.":""}</div>`;
+}
+function funnelSVG(M){
+  const sales=M.sales;if(sales<=0)return '<div class="note">Enter some orders to see the funnel.</div>';
+  const items=fixedList(M);
+  const steps=[{n:"Food & packaging",v:M.food,c:CF.food}];
+  if(M.pct)steps.push({n:"Rent ("+S.rent+"%)",v:M.rentAmt,c:CF.rent});
+  items.forEach(x=>steps.push(x));
+  const W=800,cx=330,MW=290,rh=40,top=10;
+  const w=r=>Math.max(0,r)/sales*MW;
+  let rem=sales,s="",y=top;
+  const rows=steps.length+2,Hh=rows*rh+top+50;
+  s=`<svg viewBox="0 0 ${W} ${Hh}" width="100%" role="img" aria-label="Funnel from sales down to profit">`;
+  s+=`<defs><linearGradient id="fg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#E8456B"/><stop offset="1" stop-color="#F08BA3"/></linearGradient></defs>`;
+  s+=`<rect x="${cx-MW/2}" y="${y}" width="${MW}" height="${rh-3}" rx="6" fill="url(#fg)"/><text x="${cx}" y="${y+rh/2+3}" font-size="13.5" font-weight="800" fill="#fff" text-anchor="middle">${inr(sales)}</text><text x="${cx-MW/2-14}" y="${y+rh/2+4}" font-size="13" font-weight="800" fill="#E8456B" text-anchor="end">Sales</text><text x="${cx+MW/2+14}" y="${y+rh/2+4}" font-size="12.5" fill="#4A2C1D">100%</text>`;
+  y+=rh;
+  steps.forEach(st=>{
+    const before=rem,cov=Math.min(st.v,Math.max(rem,0)),unc=st.v-cov;rem=rem-st.v;
+    const wt=w(before),wb=w(rem);
+    s+=`<rect x="${cx-wt/2}" y="${y}" width="${wt}" height="${rh-3}" fill="${st.c}" opacity=".18"/>`;
+    s+=`<polygon points="${cx-wt/2},${y} ${cx+wt/2},${y} ${cx+wb/2},${y+rh-3} ${cx-wb/2},${y+rh-3}" fill="${rem>0?"#1E8449":"#9aa"}" opacity="${rem>0?.88:.5}"/>`;
+    s+=`<text x="${cx-MW/2-14}" y="${y+rh/2+4}" font-size="13.5" font-weight="700" fill="${st.c}" text-anchor="end">− ${st.n}</text>`;
+    if(wb>70)s+=`<text x="${cx}" y="${y+rh/2+3}" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">${inr(Math.max(rem,0))} left</text>`;
+    s+=`<text x="${cx+MW/2+14}" y="${y+rh/2-1}" font-size="13.5" font-weight="700" fill="${st.c}">− ${inr(st.v)} <tspan fill="#6f5d50" font-weight="500">(${pc(st.v,sales)})</tspan></text>`;
+    if(unc>0)s+=`<text x="${cx+MW/2+14}" y="${y+rh/2+13}" font-size="12.5" font-weight="700" fill="#C0392B">${inr(unc)} not covered</text>`;
+    y+=rh;
+  });
+  const prof=sales-M.food-(M.pct?M.rentAmt:0)-items.reduce((a,x)=>a+x.v,0);
+  const col=prof>=0?"#1E8449":"#C0392B",bw=Math.max(w(Math.abs(prof)),6);
+  s+=`<rect x="${cx-bw/2}" y="${y+4}" width="${bw}" height="${rh-3}" rx="6" fill="${col}"/>`;
+  s+=`<text x="${cx-MW/2-14}" y="${y+rh/2+8}" font-size="14" font-weight="800" fill="${col}" text-anchor="end">${prof>=0?"Profit":"Loss"}</text><text x="${cx+MW/2+14}" y="${y+rh/2+8}" font-size="15" font-weight="800" fill="${col}">${inr(prof,true)} <tspan fill="#6f5d50" font-size="12" font-weight="500">(${pc(Math.abs(prof),sales)} of sales)</tspan></text>`;
+  return s+"</svg>"+`<div class="note" style="margin-top:2px">Read top to bottom: each row takes one cost out of your sales. Green is the money still left; the pale block beside it is what that cost took.</div>`;
 }
 function kpi(v,l,s,c){return `<div class="kpi ${c}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`}
 function chip(b,t){return `<div class="chip"><b>${b}</b>${t}</div>`}
