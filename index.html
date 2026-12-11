@@ -13,7 +13,7 @@ button,input{font-family:var(--ff)}
 [hidden]{display:none!important}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;font-family:var(--ff);background:radial-gradient(1200px 500px at 85% -10%,#FFE3EA 0,transparent 60%),var(--cream);color:var(--choc);-webkit-font-smoothing:antialiased}
+body{margin:0;font-family:var(--ff);background:radial-gradient(1200px 500px at 85% -10%,var(--glow) 0,transparent 60%),var(--cream);color:var(--choc);-webkit-font-smoothing:antialiased}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px 60px}
 header.top{padding:22px 0 10px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.5px}
@@ -21,7 +21,7 @@ h1 span{color:var(--pink)}
 .sub{color:var(--grey);font-size:13.5px;margin-top:3px}
 .btn{border:1px solid var(--line);background:#fff;color:var(--choc);padding:8px 14px;border-radius:10px;font:600 13px var(--ff);cursor:pointer}
 .btn:hover{border-color:var(--pink);color:var(--pink)}
-.kpis{position:sticky;top:0;z-index:20;background:linear-gradient(var(--cream) 82%,rgba(255,248,241,0));padding:10px 0 16px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpis{position:sticky;top:0;z-index:20;background:linear-gradient(var(--cream) 82%,transparent);padding:10px 0 16px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .kpi{background:var(--card);border-radius:16px;padding:11px 16px;box-shadow:var(--shadow);border:1px solid var(--line);position:relative;overflow:hidden}
 .kpi:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--pink)}
 .kpi.good:before{background:var(--green)}.kpi.bad:before{background:var(--red)}
@@ -79,6 +79,12 @@ svg text{font-family:Inter,sans-serif}
 button:focus-visible,summary:focus-visible,input[type=checkbox]:focus-visible,input[type=range]:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
 .btn{transition:.15s}.btn.on{background:var(--pink2);border-color:var(--pink);color:var(--pink)}
 tr:hover td{background:#FFF3EC!important}
+.themes{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.themes .lab{font-size:12px;font-weight:700;color:var(--grey);margin-right:2px}
+.dot{width:26px;height:26px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px var(--line);cursor:pointer;padding:0;transition:.15s}
+.dot:hover{transform:scale(1.12)}.dot.on{box-shadow:0 0 0 3px var(--choc)}
+.themes input[type=color]{width:30px;height:30px;border:0;padding:0;background:none;cursor:pointer;border-radius:50%}
+.bar2{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 12px}.bar2 .tabs{margin:0}
 .foot{text-align:center;color:var(--grey);font-size:12px;margin-top:10px;line-height:1.6}
 .tabs{display:flex;gap:6px;margin:2px 0 12px;background:#F6EBDD;padding:4px;border-radius:14px;width:max-content;max-width:100%}
 .tabs button{border:0;background:transparent;padding:9px 18px;border-radius:11px;font:700 14px var(--ff);color:var(--grey);cursor:pointer}
@@ -114,7 +120,8 @@ tr:hover td{background:#FFF3EC!important}
 
 <div class="kpis" id="kpis"></div>
 
-<div class="tabs" role="tablist"><button id="tabMain" type="button">Calculator</button><button id="tabSet" type="button">⚙ Sales mix settings</button></div>
+<div class="bar2"><div class="tabs" role="tablist"><button id="tabMain" type="button">Calculator</button><button id="tabSet" type="button">⚙ Sales mix settings</button></div>
+<div class="themes" id="themes" aria-label="Colour theme"><span class="lab">Colour</span></div></div>
 <div id="viewMain">
 <div class="grid">
 <div id="left">
@@ -236,7 +243,7 @@ const DEF={orders:200,plan:200,days:30,rentMode:"fixed",rent:50000,
   {n:"Two employees",v:24000,on:1},{n:"Founder salary (you)",v:25000,on:1,owner:1},{n:"Electricity",v:10000,on:1},
   {n:"Water, internet, POS software",v:2500,on:1},{n:"Maintenance",v:5000,on:1},{n:"Cleaning",v:1500,on:1},
   {n:"Marketing after launch",v:3000,on:1},{n:"Other",v:3000,on:1}],
- setup:1065000,deposit:300000,reserve:150000,gst:0,view:"flow",
+ setup:1065000,deposit:300000,reserve:150000,gst:0,view:"flow",theme:"#E8456B",
  mix:[
   {n:"Cone (single / double flavour)",price:25,cost:13.554,share:22,k:"cone"},{n:"Cone parcel",price:25,cost:13.554,share:2,k:"cone"},
   {n:"Dip cone",price:30,cost:16.3188,share:16,k:"cone"},{n:"Ice cream cup 125 ml",price:40,cost:16.2,share:9},
@@ -288,7 +295,7 @@ function backTxt(mo){if(!isFinite(mo))return "never";if(mo>240)return "20+ years
 function bind(id,key,cb){const el=$(id);el.value=S[key];el.addEventListener("input",()=>{S[key]=el.value===""?0:+el.value;if(cb)cb();update()})}
 function init(){
   bind("orders","orders",()=>$("ordersR").value=S.orders);bind("plan","plan");bind("days","days");bind("rent","rent");
-  bind("setup","setup");bind("deposit","deposit");bind("reserve","reserve");bind("gst","gst");initSettings();
+  bind("setup","setup");bind("deposit","deposit");bind("reserve","reserve");bind("gst","gst");initSettings();initThemes();
   $("ordersR").max=Math.max(500,S.orders);$("ordersR").value=S.orders;
   $("ordersR").addEventListener("input",e=>{S.orders=+e.target.value;$("orders").value=S.orders;update()});
   document.querySelectorAll("#rentMode button").forEach(b=>b.onclick=()=>{S.rentMode=b.dataset.m;if(S.rentMode==="pct"&&S.rent>100)S.rent=12;if(S.rentMode==="fixed"&&S.rent<=100)S.rent=50000;$("rent").value=S.rent;update()});
@@ -296,6 +303,21 @@ function init(){
   $("copy").onclick=()=>{const M=model(S.orders),ms=mixStats();const txt=`Soft-serve plan: ${S.orders} orders/day, average order ₹${ms.price.toFixed(2)}, rent ${S.rentMode==="pct"?S.rent+"% of sales":inr(N(S.rent))}/month. Break-even ${isFinite(M.be)?Math.ceil(M.be):"never"} orders/day. Profit ${inr(M.profit,true)}/month, cash in hand ${inr(M.cash,true)}/month. Funding ${inr(fund())} back in ${backTxt(back(M.profit))}.`;const b=$("copy"),ok=()=>{b.textContent="✓ Copied";setTimeout(()=>b.textContent="⧉ Copy summary",1600)};try{navigator.clipboard.writeText(txt).then(ok,()=>{b.textContent="Copy failed"})}catch(e){b.textContent="Copy failed"}};
   $("reset").onclick=()=>{S=clone(DEF);save();location.reload()};
   rows();update();
+}
+const THEMES=[["Strawberry","#E8456B"],["Mango","#F08A1C"],["Pistachio","#2E9E6B"],["Blueberry","#3B6FE0"],["Grape","#8E4FD1"],["Chocolate","#7A4B2E"],["Teal","#0E9AA7"]];
+function mixHex(a,b,w){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const A=p(a),B=p(b);return "#"+A.map((v,i)=>Math.round(v*w+B[i]*(1-w)).toString(16).padStart(2,"0")).join("")}
+function applyTheme(acc,rerender){
+  S.theme=acc;ACC=acc;CF.sales=acc;PAL[0]=acc;const r=document.documentElement.style;
+  r.setProperty("--pink",acc);r.setProperty("--pink2",mixHex(acc,"#ffffff",.12));r.setProperty("--glow",mixHex(acc,"#ffffff",.2));r.setProperty("--cream",mixHex(acc,"#FFF8F1",.04));
+  document.querySelectorAll("#themes .dot").forEach(d=>d.classList.toggle("on",d.dataset.c.toLowerCase()===acc.toLowerCase()));
+  const cc=$("customColor");if(cc)cc.value=acc;
+  if(rerender){save();update()}
+}
+function initThemes(){
+  const box=$("themes");
+  THEMES.forEach(([n,c])=>{const b=document.createElement("button");b.type="button";b.className="dot";b.dataset.c=c;b.style.background=c;b.title=n;b.setAttribute("aria-label",n+" colour");b.onclick=()=>applyTheme(c,true);box.appendChild(b)});
+  const i=document.createElement("input");i.type="color";i.id="customColor";i.title="Pick any colour";i.setAttribute("aria-label","Pick any colour");i.oninput=()=>applyTheme(i.value,true);box.appendChild(i);
+  applyTheme(S.theme||"#E8456B",false);
 }
 function initSettings(){
   const pre=$("presets");Object.keys(PRESETS).forEach(k=>{const b=document.createElement("button");b.type="button";b.className="btn";b.textContent=k;b.onclick=()=>{S.mix.forEach((m,i)=>m.share=PRESETS[k][i]);syncMix();update()};pre.appendChild(b)});
@@ -315,6 +337,7 @@ function syncMix(){
   $("topAttach").value=S.top.attach;$("topPrice").value=S.top.price;$("topCost").value=S.top.cost;$("comboShare").value=S.combo.share;$("comboDisc").value=S.combo.disc;
 }
 function route(){const s=location.hash==="#settings";$("viewMain").hidden=s;$("viewSet").hidden=!s;$("tabMain").classList.toggle("on",!s);$("tabSet").classList.toggle("on",s);window.scrollTo(0,0)}
+let ACC="#E8456B";
 const PAL=["#E8456B","#F08BA3","#C99A1E","#7A4B2E","#B08A78","#1E8449","#5BB381","#4A2C1D","#E67E22","#F5B041","#8E6BBF","#B7A1DB","#6E8FA8"];
 function mixView(){
   const ms=mixStats(),tot=ms.tot;
@@ -480,8 +503,8 @@ function funnelSVG(M){
   let rem=sales,s="",y=top;
   const rows=steps.length+2,Hh=rows*rh+top+50;
   s=`<svg viewBox="0 0 ${W} ${Hh}" width="100%" role="img" aria-label="Funnel from sales down to profit">`;
-  s+=`<defs><linearGradient id="fg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#E8456B"/><stop offset="1" stop-color="#F08BA3"/></linearGradient></defs>`;
-  s+=`<rect x="${cx-MW/2}" y="${y}" width="${MW}" height="${rh-3}" rx="6" fill="url(#fg)"/><text x="${cx}" y="${y+rh/2+3}" font-size="13.5" font-weight="800" fill="#fff" text-anchor="middle">${inr(sales)}</text><text x="${cx-MW/2-14}" y="${y+rh/2+4}" font-size="13" font-weight="800" fill="#E8456B" text-anchor="end">Sales</text><text x="${cx+MW/2+14}" y="${y+rh/2+4}" font-size="12.5" fill="#4A2C1D">100%</text>`;
+  s+=`<defs><linearGradient id="fg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${ACC}"/><stop offset="1" stop-color="${ACC}" stop-opacity=".6"/></linearGradient></defs>`;
+  s+=`<rect x="${cx-MW/2}" y="${y}" width="${MW}" height="${rh-3}" rx="6" fill="url(#fg)"/><text x="${cx}" y="${y+rh/2+3}" font-size="13.5" font-weight="800" fill="#fff" text-anchor="middle">${inr(sales)}</text><text x="${cx-MW/2-14}" y="${y+rh/2+4}" font-size="13" font-weight="800" fill="${ACC}" text-anchor="end">Sales</text><text x="${cx+MW/2+14}" y="${y+rh/2+4}" font-size="12.5" fill="#4A2C1D">100%</text>`;
   y+=rh;
   steps.forEach(st=>{
     const before=rem,cov=Math.min(st.v,Math.max(rem,0)),unc=st.v-cov;rem=rem-st.v;
@@ -519,7 +542,7 @@ function drawChart(M){
   s+=`<defs><clipPath id="up"><rect x="0" y="0" width="${W}" height="${z}"/></clipPath><clipPath id="dn"><rect x="0" y="${z}" width="${W}" height="${H}"/></clipPath></defs>`;
   const area=path+`L${X(xmax)} ${z}L${X(0)} ${z}Z`;
   s+=`<path d="${area}" fill="#1E8449" opacity=".16" clip-path="url(#up)"/><path d="${area}" fill="#C0392B" opacity=".16" clip-path="url(#dn)"/>`;
-  s+=`<path d="${path}" fill="none" stroke="#E8456B" stroke-width="3" stroke-linejoin="round"/>`;
+  s+=`<path d="${path}" fill="none" stroke="${ACC}" stroke-width="3" stroke-linejoin="round"/>`;
   if(isFinite(M.be)&&M.be<=xmax){s+=`<line x1="${X(M.be)}" x2="${X(M.be)}" y1="${pt}" y2="${H-pb}" stroke="#C99A1E" stroke-dasharray="4 4"/><text x="${X(M.be)+5}" y="${pt+12}" font-size="11.5" font-weight="700" fill="#9a7712">break-even ${Math.ceil(M.be)}</text>`}
   const px=X(Math.min(M.o,xmax)),py=Y(M.profit);
   s+=`<circle cx="${px}" cy="${py}" r="8" fill="#fff" stroke="${M.profit<0?"#C0392B":"#1E8449"}" stroke-width="4"/><text x="${px}" y="${py-14}" font-size="12" font-weight="800" fill="${M.profit<0?"#C0392B":"#1E8449"}" text-anchor="${M.o>xmax*.8?"end":"middle"}">${inr(M.profit,true)}</text>`;
@@ -539,7 +562,7 @@ function year(){
   const step=niceStep((hi-lo)/4);
   for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v==0?"#4A2C1D":"#F0E4D6"}"/><text x="${pl-8}" y="${Y(v)+4}" font-size="10.5" fill="#8a7667" text-anchor="end">${v==0?"0":short(v)}</text>`;
   rowsY.forEach((r,i)=>{const x=pl+i*bw+bw*.2,w=bw*.6;const y=Y(Math.max(r.p,0)),h=Math.abs(Y(r.p)-Y(0));
-    s+=`<rect x="${x}" y="${y}" width="${w}" height="${Math.max(h,1)}" rx="4" fill="${r.p<0?"#C0392B":"#E8456B"}" opacity=".85"/><text x="${x+w/2}" y="${H-9}" font-size="10.5" fill="#8a7667" text-anchor="middle">${r.m}</text>`});
+    s+=`<rect x="${x}" y="${y}" width="${w}" height="${Math.max(h,1)}" rx="4" fill="${r.p<0?"#C0392B":ACC}" opacity=".85"/><text x="${x+w/2}" y="${H-9}" font-size="10.5" fill="#8a7667" text-anchor="middle">${r.m}</text>`});
   const line=rowsY.map((r,i)=>(i?"L":"M")+(pl+i*bw+bw/2)+" "+Y(r.c)).join("");
   s+=`<path d="${line}" fill="none" stroke="#4A2C1D" stroke-width="2.5"/>`;
   if(F<=hi&&F>=lo)s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(F)}" y2="${Y(F)}" stroke="#1E8449" stroke-dasharray="5 4"/><text x="${pl+4}" y="${Y(F)-5}" font-size="10.5" font-weight="700" fill="#1E8449">funding ${short(F)}</text>`;
