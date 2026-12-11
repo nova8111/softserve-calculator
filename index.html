@@ -120,8 +120,7 @@ tr:hover td{background:#FFF3EC!important}
 
 <div class="kpis" id="kpis"></div>
 
-<div class="bar2"><div class="tabs" role="tablist"><button id="tabMain" type="button">Calculator</button><button id="tabSet" type="button">⚙ Sales mix settings</button></div>
-<div class="themes" id="themes" aria-label="Colour theme"><span class="lab">Colour</span></div></div>
+<div class="bar2"><div class="tabs" role="tablist"><button id="tabMain" type="button">Calculator</button><button id="tabSet" type="button">⚙ Sales mix settings</button></div></div>
 <div id="viewMain">
 <div class="grid">
 <div id="left">
@@ -314,7 +313,7 @@ function applyTheme(acc,rerender){
   if(rerender){save();update()}
 }
 function initThemes(){
-  const box=$("themes");
+  const box=$("themes");if(!box){applyTheme("#E8456B",false);return}
   THEMES.forEach(([n,c])=>{const b=document.createElement("button");b.type="button";b.className="dot";b.dataset.c=c;b.style.background=c;b.title=n;b.setAttribute("aria-label",n+" colour");b.onclick=()=>applyTheme(c,true);box.appendChild(b)});
   const i=document.createElement("input");i.type="color";i.id="customColor";i.title="Pick any colour";i.setAttribute("aria-label","Pick any colour");i.oninput=()=>applyTheme(i.value,true);box.appendChild(i);
   applyTheme(S.theme||"#E8456B",false);
