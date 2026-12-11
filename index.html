@@ -8,23 +8,25 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--pink:#E8456B;--pink2:#FDE7EE;--choc:#4A2C1D;--grey:#8a7667;--cream:#FFF8F1;--card:#fff;--line:#EFE1D2;--green:#1E8449;--red:#C0392B;--amber:#C99A1E;--shadow:0 6px 24px rgba(74,44,29,.07)}
+:root{--pink:#E8456B;--pink2:#FDE7EE;--choc:#4A2C1D;--grey:#6f5d50;--cream:#FFF8F1;--card:#fff;--line:#EFE1D2;--green:#1E8449;--red:#C0392B;--amber:#C99A1E;--shadow:0 6px 24px rgba(74,44,29,.07);--ff:Inter,'Segoe UI',system-ui,-apple-system,Roboto,sans-serif}
+button,input{font-family:var(--ff)}
+[hidden]{display:none!important}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(1200px 500px at 85% -10%,#FFE3EA 0,transparent 60%),var(--cream);color:var(--choc);-webkit-font-smoothing:antialiased}
+body{margin:0;font-family:var(--ff);background:radial-gradient(1200px 500px at 85% -10%,#FFE3EA 0,transparent 60%),var(--cream);color:var(--choc);-webkit-font-smoothing:antialiased}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px 60px}
 header.top{padding:22px 0 10px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.5px}
 h1 span{color:var(--pink)}
 .sub{color:var(--grey);font-size:13.5px;margin-top:3px}
-.btn{border:1px solid var(--line);background:#fff;color:var(--choc);padding:8px 14px;border-radius:10px;font:600 13px Inter;cursor:pointer}
+.btn{border:1px solid var(--line);background:#fff;color:var(--choc);padding:8px 14px;border-radius:10px;font:600 13px var(--ff);cursor:pointer}
 .btn:hover{border-color:var(--pink);color:var(--pink)}
-.kpis{position:sticky;top:0;z-index:20;background:linear-gradient(var(--cream) 80%,transparent);padding:10px 0 14px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.kpi{background:var(--card);border-radius:16px;padding:14px 18px;box-shadow:var(--shadow);border:1px solid var(--line);position:relative;overflow:hidden}
+.kpis{position:sticky;top:0;z-index:20;background:linear-gradient(var(--cream) 82%,rgba(255,248,241,0));padding:10px 0 16px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpi{background:var(--card);border-radius:16px;padding:11px 16px;box-shadow:var(--shadow);border:1px solid var(--line);position:relative;overflow:hidden}
 .kpi:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--pink)}
 .kpi.good:before{background:var(--green)}.kpi.bad:before{background:var(--red)}
 .kpi .l{font-size:11.5px;text-transform:uppercase;letter-spacing:.7px;color:var(--grey);font-weight:700}
-.kpi .v{font-size:31px;font-weight:800;letter-spacing:-1px;margin-top:2px;line-height:1.1}
+.kpi .v{font-size:28px;white-space:nowrap;font-weight:800;letter-spacing:-1px;margin-top:2px;line-height:1.1}
 .kpi .s{font-size:12.5px;color:var(--grey);margin-top:3px}
 .good .v,.pos{color:var(--green)}.bad .v,.neg{color:var(--red)}
 .grid{display:grid;grid-template-columns:400px 1fr;gap:18px;align-items:start}
@@ -34,15 +36,16 @@ h1 span{color:var(--pink)}
 label.f{display:block;font-size:12.5px;font-weight:600;color:var(--grey);margin:12px 0 5px}
 .in{display:flex;align-items:center;background:#FFF9E5;border:1.5px solid #F2DFA6;border-radius:11px;padding:0 10px;transition:.15s}
 .in:focus-within{border-color:var(--pink);background:#fff;box-shadow:0 0 0 3px var(--pink2)}
-.in span{color:var(--grey);font-weight:600;font-size:14px}
-.in input{border:0;background:transparent;outline:0;font:700 16px Inter;color:#1F3FBF;padding:10px 6px;width:100%;min-width:0}
-.big input{font-size:22px}
+.in span{color:var(--grey);font-weight:600;font-size:14px;white-space:nowrap}
+.in input[type=number]{-moz-appearance:textfield}.in input::-webkit-outer-spin-button,.in input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.in input{border:0;background:transparent;outline:0;font:700 16px var(--ff);color:#1F3FBF;padding:10px 6px;width:100%;min-width:0}
+.big input{font-size:24px}
 input[type=range]{width:100%;accent-color:var(--pink);margin:8px 0 0}
 .seg{display:flex;background:#F6EBDD;border-radius:11px;padding:3px;gap:3px}
-.seg button{flex:1;border:0;background:transparent;padding:8px;border-radius:9px;font:700 13px Inter;color:var(--grey);cursor:pointer}
+.seg button{flex:1;border:0;background:transparent;padding:8px;border-radius:9px;font:700 13px var(--ff);color:var(--grey);cursor:pointer}
 .seg button.on{background:#fff;color:var(--pink);box-shadow:0 2px 8px rgba(0,0,0,.08)}
 .row{display:grid;grid-template-columns:22px 1fr 118px 26px;gap:8px;align-items:center;margin-bottom:8px}
-.row input[type=text]{border:1.5px solid var(--line);border-radius:9px;padding:8px 9px;font:600 13.5px Inter;color:var(--choc);min-width:0;width:100%}
+.row input[type=text]{border:1.5px solid var(--line);border-radius:9px;padding:8px 9px;font:600 13.5px var(--ff);color:var(--choc);min-width:0;width:100%}
 .row .in{padding:0 7px}.row .in input{font-size:14.5px;padding:8px 4px}
 .row input[type=checkbox]{accent-color:var(--pink);width:17px;height:17px}
 .row.off input[type=text],.row.off .in{opacity:.4}
@@ -50,7 +53,7 @@ input[type=range]{width:100%;accent-color:var(--pink);margin:8px 0 0}
 .tag{font-size:10px;background:var(--pink2);color:var(--pink);padding:2px 6px;border-radius:6px;font-weight:700;margin-left:4px}
 .total{display:flex;justify-content:space-between;align-items:baseline;border-top:2px dashed var(--line);margin-top:10px;padding-top:10px;font-weight:800}
 .total b{font-size:22px}
-.add{width:100%;border:1.5px dashed #E8B7C4;background:#fff;color:var(--pink);padding:9px;border-radius:10px;font:700 13px Inter;cursor:pointer;margin-top:4px}
+.add{width:100%;border:1.5px dashed #E8B7C4;background:#fff;color:var(--pink);padding:9px;border-radius:10px;font:700 13px var(--ff);cursor:pointer;margin-top:4px}
 .add:hover{background:var(--pink2)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .verdict{border-radius:14px;padding:14px 16px;font-size:14.5px;line-height:1.55;margin-bottom:14px}
@@ -72,19 +75,47 @@ tr:nth-child(even) td{background:#FFFBF7}tr.hl:nth-child(even) td{background:#FF
 svg text{font-family:Inter,sans-serif}
 .note{font-size:12px;color:var(--grey);margin-top:10px;line-height:1.5}
 .adv summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--grey)}
+
+button:focus-visible,summary:focus-visible,input[type=checkbox]:focus-visible,input[type=range]:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.btn{transition:.15s}.btn.on{background:var(--pink2);border-color:var(--pink);color:var(--pink)}
+tr:hover td{background:#FFF3EC!important}
+.foot{text-align:center;color:var(--grey);font-size:12px;margin-top:10px;line-height:1.6}
+.tabs{display:flex;gap:6px;margin:2px 0 12px;background:#F6EBDD;padding:4px;border-radius:14px;width:max-content;max-width:100%}
+.tabs button{border:0;background:transparent;padding:9px 18px;border-radius:11px;font:700 14px var(--ff);color:var(--grey);cursor:pointer}
+.tabs button.on{background:#fff;color:var(--pink);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.grid>*,.grid2>*{min-width:0}
+.grid2{display:grid;grid-template-columns:1fr 360px;gap:18px;align-items:start}
+.sticky{position:sticky;top:132px}
+.mixT td,.mixT th{padding:6px 8px}.mixT td:nth-child(1){min-width:150px}
+.mixT .in{padding:0 6px;min-width:70px}.mixT{min-width:640px}.mixT .in input{font-size:14px;padding:7px 3px;text-align:right}.mixT .in span{font-size:12px}
+.mixT tfoot td{font-weight:800;border-top:2px solid var(--line);background:#FFF3EC}
+.stack{display:flex;height:22px;border-radius:7px;overflow:hidden;margin:10px 0 4px;background:#eee}
+.stack div{height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--grey);margin-bottom:6px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px}
+.pre{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.big4{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.big4 div{background:#FFF3EC;border-radius:12px;padding:10px 12px;font-size:12px;color:var(--grey)}.big4 b{display:block;font-size:22px;color:var(--choc);letter-spacing:-.5px}
+.mixnote{font-size:12px;border-radius:10px;padding:8px 10px;margin-top:8px}
+.mixnote.ok{background:#EAF7EF;color:#1b6b3d}.mixnote.warn{background:#FFF4DB;color:#8a6a0a}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media(min-width:1001px){#left{position:sticky;top:132px;max-height:calc(100vh - 150px);overflow-y:auto;padding:2px 8px 20px 2px;scrollbar-width:thin}}
+@media(max-width:1000px){.grid2{grid-template-columns:1fr}.sticky{position:static}}
 @media(max-width:1000px){.grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}.kpi .v{font-size:25px}}
-@media(max-width:520px){.kpis{gap:8px}.kpi{padding:10px 12px}.kpi .v{font-size:21px}.wf{grid-template-columns:100px 1fr 85px}.two{grid-template-columns:1fr}}
+@media(max-width:520px){.kpis{gap:8px}.kpi{padding:8px 11px}.kpi .v{font-size:20px}.kpi .l{font-size:10px}.kpi .s{font-size:11px}header.top .sub{display:none}.wf{grid-template-columns:100px 1fr 85px}.two{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header class="top">
   <div><h1>Soft-Serve <span>Profit Calculator</span></h1><div class="sub">Change anything in the yellow boxes. Every number updates instantly. All amounts in ₹, no GST unless you switch it on.</div></div>
-  <div><button class="btn" id="reset">↺ Reset to my plan</button></div>
+  <div style="display:flex;gap:8px"><button class="btn" id="copy" type="button">⧉ Copy summary</button><button class="btn" id="reset" type="button">↺ Reset to my plan</button></div>
 </header>
 
 <div class="kpis" id="kpis"></div>
 
+<div class="tabs" role="tablist"><button id="tabMain" type="button">Calculator</button><button id="tabSet" type="button">⚙ Sales mix settings</button></div>
+<div id="viewMain">
 <div class="grid">
 <div id="left">
   <div class="card">
@@ -106,7 +137,7 @@ svg text{font-family:Inter,sans-serif}
   </div>
 
   <div class="card">
-    <h2>3 · Other fixed costs</h2><div class="hint">Tick to include, rename, change, delete or add your own.</div>
+    <h2>3 · Other fixed costs</h2><div class="hint">Tick to include, rename, change, delete or add your own. Your own salary counts as cash in your hand.</div>
     <div id="rows"></div>
     <button class="add" id="addRow">+ Add a fixed cost</button>
     <div class="total"><span>Fixed costs (without % rent)</span><b id="fixTot"></b></div>
@@ -121,13 +152,11 @@ svg text{font-family:Inter,sans-serif}
   </div>
 
   <div class="card">
-    <details class="adv"><summary>Price and food cost (advanced)</summary>
-      <div class="hint" style="margin-top:8px">From your menu and sales mix: average ₹47.10 sold, ₹20.68 to make (recipe costs, 8% wastage). Leave as is unless prices change.</div>
-      <label class="f">Average price per order</label><div class="in"><span>₹</span><input id="price" type="number" step="any"></div>
-      <label class="f">Food and packaging cost per order</label><div class="in"><span>₹</span><input id="cogs" type="number" step="any"></div>
-      <label class="f">GST charged (0 = none)</label><div class="in"><input id="gst" type="number" step="any" min="0"><span>%</span></div>
-      <div class="note">With GST, the price you keep is price ÷ (1 + GST). Prices on the board stay the same.</div>
-    </details>
+    <h2>5 · Sales mix and price</h2><div class="hint">Your average price and food cost come from what share of each item you sell.</div>
+    <div class="big4" id="mixMini"></div>
+    <button class="add" id="goSet" type="button" style="margin-top:12px">⚙ Adjust the sales mix →</button>
+    <label class="f">GST charged on sales (0 = none)</label><div class="in"><input id="gst" type="number" step="any" min="0"><span>%</span></div>
+    <div class="note">With GST, the price you keep is price ÷ (1 + GST%).</div>
   </div>
 </div>
 
@@ -164,28 +193,82 @@ svg text{font-family:Inter,sans-serif}
 </div>
 </div>
 
+<section id="viewSet" hidden>
+<div class="grid2">
+ <div>
+  <div class="card">
+   <h2>Sales mix: what share of your servings is each item?</h2>
+   <div class="hint">Type how many out of every 100 servings you expect to be each item. Prices and costs come from your menu and recipes; you can change them too. Everything on the calculator updates.</div>
+   <div class="pre" id="presets"></div>
+   <div class="sc"><table class="mixT"><thead><tr><th>Item</th><th>Price</th><th>Cost</th><th>Share of sales</th><th>≈ per day</th><th>You keep</th><th>Margin</th></tr></thead><tbody id="mixBody"></tbody><tfoot id="mixFoot"></tfoot></table></div>
+   <div id="mixNote"></div>
+   <div class="stack" id="stack"></div><div class="legend" id="legend"></div>
+  </div>
+  <div class="card">
+   <h2>Extras on top of the items</h2><div class="hint">Toppings and combos change the average price a little.</div>
+   <div class="two">
+    <div><label class="f">Orders that get an extra topping</label><div class="in"><input id="topAttach" type="number" min="0" max="100" step="any"><span>%</span></div></div>
+    <div><label class="f">Topping price</label><div class="in"><span>₹</span><input id="topPrice" type="number" min="0" step="any"></div></div>
+    <div><label class="f">Topping cost to you</label><div class="in"><span>₹</span><input id="topCost" type="number" min="0" step="any"></div></div>
+    <div><label class="f">Orders sold inside a combo</label><div class="in"><input id="comboShare" type="number" min="0" max="100" step="any"><span>%</span></div></div>
+    <div><label class="f">Discount per serving in a combo</label><div class="in"><span>₹</span><input id="comboDisc" type="number" min="0" step="any"></div></div>
+   </div>
+  </div>
+ </div>
+ <div class="sticky">
+  <div class="card">
+   <h2>What this mix gives you</h2><div class="hint">These two numbers drive the whole calculator.</div>
+   <div class="big4" id="mixOut"></div>
+   <div class="note" id="mixWhy"></div>
+   <button class="add" id="backMain" type="button" style="margin-top:12px">← Back to the calculator</button>
+   <button class="add" id="resetMix" type="button" style="color:var(--grey);border-color:var(--line)">↺ Reset mix to my guess</button>
+  </div>
+ </div>
+</div>
+</section>
+<div class="foot">Modelled numbers from your menu, recipe costs (8% wastage) and the assumptions on this page, not a forecast. Replace the sales mix, seasons and electricity with measured data after a demo and a footfall count.</div>
+</div>
+
 <script>
 const DEF={orders:200,plan:200,days:30,rentMode:"fixed",rent:50000,
  items:[
   {n:"Two employees",v:24000,on:1},{n:"Founder salary (you)",v:25000,on:1,owner:1},{n:"Electricity",v:10000,on:1},
   {n:"Water, internet, POS software",v:2500,on:1},{n:"Maintenance",v:5000,on:1},{n:"Cleaning",v:1500,on:1},
   {n:"Marketing after launch",v:3000,on:1},{n:"Other",v:3000,on:1}],
- setup:1065000,deposit:300000,reserve:150000,price:47.1,cogs:20.678077285714288,gst:0};
+ setup:1065000,deposit:300000,reserve:150000,gst:0,
+ mix:[
+  {n:"Cone (single / double flavour)",price:25,cost:13.554,share:22,k:"cone"},{n:"Cone parcel",price:25,cost:13.554,share:2,k:"cone"},
+  {n:"Dip cone",price:30,cost:16.3188,share:16,k:"cone"},{n:"Ice cream cup 125 ml",price:40,cost:16.2,share:9},
+  {n:"Ice cream cup 250 ml",price:60,cost:26.46,share:4},{n:"Dip ice cream cup 125 ml",price:50,cost:18.684,share:10},
+  {n:"Dip ice cream cup 250 ml",price:80,cost:31.4712,share:5},{n:"Sundae ~250 ml",price:70,cost:29.5785,share:10},
+  {n:"Jelly crush 125 ml",price:60,cost:24.0531,share:7},{n:"Jelly crush 250 ml",price:90,cost:31.0855,share:5},
+  {n:"Gulab jamun + ice cream 125 ml",price:50,cost:17.604,share:3},{n:"Gulab jamun + ice cream 250 ml",price:80,cost:32.508,share:2},
+  {n:"Cookie cup with ice cream 150 ml",price:40,cost:22.14,share:5}],
+ top:{attach:15,price:10,cost:2.4975},combo:{share:10,disc:10}};
+const PRESETS={"My guess":[22,2,16,9,4,10,5,10,7,5,3,2,5],"More cones":[35,3,20,8,3,8,3,7,5,3,2,1,2],"More cups & premium":[10,1,10,7,6,12,10,12,8,10,4,5,5]};
 const SEAS=[160,180,230,280,300,260,200,190,180,160,140,150],MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 let S=load()||clone(DEF);
 function clone(o){return JSON.parse(JSON.stringify(o))}
-function load(){try{const s=JSON.parse(localStorage.getItem("softserve_calc_v1"));return s&&s.items?s:null}catch(e){return null}}
-function save(){try{localStorage.setItem("softserve_calc_v1",JSON.stringify(S))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem("softserve_calc_v2"));if(!s||!s.items)return null;const d=clone(DEF);Object.keys(d).forEach(k=>{if(s[k]===undefined)s[k]=d[k]});return s}catch(e){return null}}
+function save(){try{localStorage.setItem("softserve_calc_v2",JSON.stringify(S))}catch(e){}}
 const $=id=>document.getElementById(id);
 const N=x=>Number.isFinite(+x)?+x:0;
 const inr=(x,sign)=>{const r=Math.round(x);const s=Math.abs(r).toLocaleString("en-IN");return (r<0?"−":(sign&&r>0?"+":""))+"₹"+s};
 const f1=x=>x.toFixed(1);
 
 // ---------- model
-function net(){return N(S.price)/(1+N(S.gst)/100)}
+const DAYS=()=>Math.min(31,Math.max(1,N(S.days)));
+function mixStats(){
+  const tot=S.mix.reduce((a,m)=>a+Math.max(0,N(m.share)),0)||1;
+  let wp=0,wc=0;S.mix.forEach(m=>{const w=Math.max(0,N(m.share))/tot;wp+=w*N(m.price);wc+=w*N(m.cost)});
+  const a=N(S.top.attach)/100,cs=N(S.combo.share)/100;
+  const price=wp+a*N(S.top.price)-cs*N(S.combo.disc), cogs=wc+a*N(S.top.cost);
+  return {tot,wp,wc,price,cogs,keep:price-cogs};
+}
+function net(){return mixStats().price/(1+N(S.gst)/100)}
 function model(o,rentMode,rent){
   rentMode=rentMode||S.rentMode;rent=rent==null?N(S.rent):rent;
-  const d=N(S.days),n=net(),cg=N(S.cogs);
+  o=Math.max(0,N(o));const d=DAYS(),n=net(),cg=mixStats().cogs;
   const pct=rentMode==="pct"?rent/100:0, fixedRent=rentMode==="fixed"?rent:0;
   const keep=n*(1-pct)-cg;
   const other=S.items.reduce((a,i)=>a+(i.on?N(i.v):0),0);
@@ -204,19 +287,55 @@ function backTxt(mo){if(!isFinite(mo))return "never";if(mo>240)return "20+ years
 function bind(id,key,cb){const el=$(id);el.value=S[key];el.addEventListener("input",()=>{S[key]=el.value===""?0:+el.value;if(cb)cb();update()})}
 function init(){
   bind("orders","orders",()=>$("ordersR").value=S.orders);bind("plan","plan");bind("days","days");bind("rent","rent");
-  bind("setup","setup");bind("deposit","deposit");bind("reserve","reserve");bind("price","price");bind("cogs","cogs");bind("gst","gst");
-  $("ordersR").value=S.orders;
+  bind("setup","setup");bind("deposit","deposit");bind("reserve","reserve");bind("gst","gst");initSettings();
+  $("ordersR").max=Math.max(500,S.orders);$("ordersR").value=S.orders;
   $("ordersR").addEventListener("input",e=>{S.orders=+e.target.value;$("orders").value=S.orders;update()});
   document.querySelectorAll("#rentMode button").forEach(b=>b.onclick=()=>{S.rentMode=b.dataset.m;if(S.rentMode==="pct"&&S.rent>100)S.rent=12;if(S.rentMode==="fixed"&&S.rent<=100)S.rent=50000;$("rent").value=S.rent;update()});
   $("addRow").onclick=()=>{S.items.push({n:"New cost",v:0,on:1});rows();update();const t=document.querySelectorAll("#rows input[type=text]");t[t.length-1].select()};
+  $("copy").onclick=()=>{const M=model(S.orders),ms=mixStats();const txt=`Soft-serve plan: ${S.orders} orders/day, average order ₹${ms.price.toFixed(2)}, rent ${S.rentMode==="pct"?S.rent+"% of sales":inr(N(S.rent))}/month. Break-even ${isFinite(M.be)?Math.ceil(M.be):"never"} orders/day. Profit ${inr(M.profit,true)}/month, cash in hand ${inr(M.cash,true)}/month. Funding ${inr(fund())} back in ${backTxt(back(M.profit))}.`;const b=$("copy"),ok=()=>{b.textContent="✓ Copied";setTimeout(()=>b.textContent="⧉ Copy summary",1600)};try{navigator.clipboard.writeText(txt).then(ok,()=>{b.textContent="Copy failed"})}catch(e){b.textContent="Copy failed"}};
   $("reset").onclick=()=>{S=clone(DEF);save();location.reload()};
   rows();update();
+}
+function initSettings(){
+  const pre=$("presets");Object.keys(PRESETS).forEach(k=>{const b=document.createElement("button");b.type="button";b.className="btn";b.textContent=k;b.onclick=()=>{S.mix.forEach((m,i)=>m.share=PRESETS[k][i]);syncMix();update()};pre.appendChild(b)});
+  const body=$("mixBody");body.innerHTML="";
+  S.mix.forEach((m,i)=>{const tr=document.createElement("tr");
+    tr.innerHTML=`<td>${m.n}</td><td><div class="in"><span>₹</span><input type="number" min="0" step="any" aria-label="Price of ${m.n}" data-k="price"></div></td><td><div class="in"><span>₹</span><input type="number" min="0" step="any" aria-label="Cost of ${m.n}" data-k="cost"></div></td><td><div class="in"><input type="number" min="0" step="any" aria-label="Share of sales for ${m.n}" data-k="share"><span>%</span></div></td><td id="mpd${i}"></td><td id="mk${i}"></td><td id="mm${i}"></td>`;
+    tr.querySelectorAll("input").forEach(inp=>inp.oninput=()=>{m[inp.dataset.k]=inp.value===""?0:+inp.value;update()});
+    body.appendChild(tr)});
+  [["topAttach",()=>S.top,"attach"],["topPrice",()=>S.top,"price"],["topCost",()=>S.top,"cost"],["comboShare",()=>S.combo,"share"],["comboDisc",()=>S.combo,"disc"]].forEach(([id,o,k])=>{const el=$(id);el.oninput=()=>{o()[k]=el.value===""?0:+el.value;update()}});
+  $("resetMix").onclick=()=>{S.mix=clone(DEF.mix);S.top=clone(DEF.top);S.combo=clone(DEF.combo);syncMix();update()};
+  $("goSet").onclick=()=>{location.hash="settings"};$("backMain").onclick=()=>{location.hash="main";window.scrollTo(0,0)};
+  $("tabMain").onclick=()=>{location.hash="main"};$("tabSet").onclick=()=>{location.hash="settings"};
+  window.addEventListener("hashchange",route);syncMix();route();
+}
+function syncMix(){
+  document.querySelectorAll("#mixBody tr").forEach((tr,i)=>tr.querySelectorAll("input").forEach(inp=>inp.value=inp.dataset.k==='share'?S.mix[i].share:+(+S.mix[i][inp.dataset.k]).toFixed(2)));
+  $("topAttach").value=S.top.attach;$("topPrice").value=S.top.price;$("topCost").value=S.top.cost;$("comboShare").value=S.combo.share;$("comboDisc").value=S.combo.disc;
+}
+function route(){const s=location.hash==="#settings";$("viewMain").hidden=s;$("viewSet").hidden=!s;$("tabMain").classList.toggle("on",!s);$("tabSet").classList.toggle("on",s);window.scrollTo(0,0)}
+const PAL=["#E8456B","#F08BA3","#C99A1E","#7A4B2E","#B08A78","#1E8449","#5BB381","#4A2C1D","#E67E22","#F5B041","#8E6BBF","#B7A1DB","#6E8FA8"];
+function mixView(){
+  const ms=mixStats(),tot=ms.tot;
+  S.mix.forEach((m,i)=>{const w=Math.max(0,N(m.share))/tot,keep=N(m.price)-N(m.cost);
+    $("mpd"+i).textContent=(w*N(S.orders)).toFixed(0);$("mk"+i).textContent="₹"+keep.toFixed(2);$("mm"+i).textContent=N(m.price)?Math.round(keep/N(m.price)*100)+"%":"–"});
+  const sum=S.mix.reduce((a,m)=>a+Math.max(0,N(m.share)),0);
+  $("mixFoot").innerHTML=`<tr><td>Total</td><td colspan="2"></td><td>${(+sum.toFixed(2))}%</td><td>${Math.round(N(S.orders))}</td><td colspan="2"></td></tr>`;
+  const ok=Math.abs(sum-100)<0.01;
+  $("mixNote").innerHTML=ok?`<div class="mixnote ok">The shares add up to 100%.</div>`:`<div class="mixnote warn">The shares add up to ${+sum.toFixed(2)}%, not 100%. The calculator scales them to 100% automatically, so only the proportions matter. <button class="btn" id="norm" type="button" style="margin-left:6px;padding:4px 10px">Make it exactly 100%</button></div>`;
+  if(!ok&&$("norm"))$("norm").onclick=()=>{S.mix.forEach(m=>m.share=+(Math.max(0,N(m.share))/sum*100).toFixed(2));syncMix();update()};
+  $("stack").innerHTML=S.mix.map((m,i)=>`<div title="${m.n}: ${(N(m.share)/tot*100).toFixed(0)}%" style="width:${Math.max(0,N(m.share))/tot*100}%;background:${PAL[i%PAL.length]}"></div>`).join("");
+  $("legend").innerHTML=S.mix.map((m,i)=>`<span><i style="background:${PAL[i%PAL.length]}"></i>${m.n.split(" (")[0]} ${(Math.max(0,N(m.share))/tot*100).toFixed(0)}%</span>`).join("");
+  const cones=S.mix.filter(m=>m.k==="cone").reduce((a,m)=>a+Math.max(0,N(m.share)),0)/tot*100;
+  $("mixOut").innerHTML=`<div><b>₹${ms.price.toFixed(2)}</b>average price per order</div><div><b>₹${ms.cogs.toFixed(2)}</b>average food cost</div><div><b>₹${ms.keep.toFixed(2)}</b>you keep per order</div><div><b>${ms.price?Math.round(ms.keep/ms.price*100):0}%</b>margin</div>`;
+  $("mixWhy").innerHTML=`Cones are <b>${cones.toFixed(0)}%</b> of your servings, and they keep the least per sale. Each extra ₹1 of average price adds about ${inr(DAYS()*N(S.orders))} a month at ${S.orders} orders a day. Try “More cones” and “More cups & premium” to see how far break-even moves.`;
+  $("mixMini").innerHTML=`<div><b>₹${ms.price.toFixed(2)}</b>average price</div><div><b>₹${ms.cogs.toFixed(2)}</b>food cost</div><div><b>₹${ms.keep.toFixed(2)}</b>you keep / order</div><div><b>${cones.toFixed(0)}%</b>of sales are cones</div>`;
 }
 function rows(){
   const box=$("rows");box.innerHTML="";
   S.items.forEach((it,i)=>{
     const r=document.createElement("div");r.className="row"+(it.on?"":" off");
-    r.innerHTML=`<input type="checkbox" ${it.on?"checked":""}><input type="text" value="${it.n.replace(/"/g,"&quot;")}"><div class="in"><span>₹</span><input type="number" min="0" value="${it.v}"></div><button class="x" title="Delete">×</button>`;
+    r.innerHTML=`<input type="checkbox" aria-label="Include this cost" ${it.on?"checked":""}><input type="text" aria-label="Cost name" value="${it.n.replace(/"/g,"&quot;")}"><div class="in"><span>₹</span><input type="number" min="0" aria-label="Amount per month" value="${it.v}"></div><button class="x" type="button" aria-label="Delete this cost" title="Delete">×</button>`;
     const [cb,tx,,del]=[r.children[0],r.children[1],r.children[2],r.children[3]],num=r.querySelector("input[type=number]");
     cb.onchange=()=>{it.on=cb.checked?1:0;r.classList.toggle("off",!it.on);update()};
     tx.oninput=()=>{it.n=tx.value;update()};
@@ -239,40 +358,34 @@ function update(){
   (S.rentMode==="pct"?[[10,"10%"],[11,"11%"],[12,"12%"]]:[[40000,"₹40,000"],[45000,"₹45,000"],[50000,"₹50,000"],[60000,"₹60,000"]]).forEach(([v,t])=>{
     const b=document.createElement("button");b.className="btn";b.textContent=t;b.onclick=()=>{S.rent=v;$("rent").value=v;update()};q.appendChild(b)});
 
-  const bad=M.profit<0, hit=(M.o-N(S.plan))*N(S.days)*M.keep, pb=back(M.profit);
+  const bad=M.profit<0, hit=(M.o-N(S.plan))*DAYS()*M.keep, pb=back(M.profit);
   const beUp=isFinite(M.be)?Math.ceil(M.be):null;
   $("kpis").innerHTML=
    kpi(beUp===null?"never":beUp,"Break-even orders / day",beUp===null?"each order loses money":(M.o>=beUp?"You are "+(M.o-beUp)+" above it":"You are "+(beUp-M.o)+" short"),M.o>=beUp&&beUp!==null?"good":"bad")+
    kpi(inr(M.profit,true),"Profit / loss per month","after paying everyone, incl. you",bad?"bad":"good")+
    kpi(inr(M.cash,true),"Cash in your hand / month","profit + your own salary of "+inr(M.owner),M.cash<0?"bad":"good")+
-   kpi(backTxt(pb),"Funding comes back in",isFinite(pb)&&pb<=240?"≈ "+Math.round(pb*N(S.days)/7)+" weeks · on "+inr(fund()):"on "+inr(fund())+" at "+S.orders+" orders / day",isFinite(pb)&&pb<=36?"good":"bad");
+   kpi(!isFinite(pb)||pb>240?(isFinite(pb)?"20+ years":"never"):Math.round(pb)+" months","Funding comes back in",isFinite(pb)&&pb<=240?"≈ "+Math.round(pb*DAYS()/7)+" weeks · on "+inr(fund()):"on "+inr(fund())+" at "+S.orders+" orders / day",isFinite(pb)&&pb<=36?"good":"bad");
 
   // ---- why
   const n=net(),pctShare=M.fixedRent/(M.fixed||1);
-  const keptBeforeFixed=M.m*M.keep+M.fixedRent*0; // after food and % rent
   const kept=M.sales-M.food-(M.pct?M.rentAmt:0);
   let v="";
   if(bad){
     const short=-M.profit;
     const items=[...S.items.filter(i=>i.on&&N(i.v)>0).map(i=>({n:i.n,v:N(i.v)})),...(M.fixedRent?[{n:"Rent",v:M.fixedRent}]:[])].sort((a,b)=>b.v-a.v);
-    const extra=Math.ceil(short/(M.keep*N(S.days)));
+    const extra=Math.ceil(short/(M.keep*DAYS()));
     v=`<b>You lose ${inr(short)} a month.</b> At ${S.orders} orders a day you keep ${inr(kept)} after food${M.pct?" and rent":""}, but fixed costs are ${inr(M.fixed)}. `+
       (items.length?`The biggest fixed cost is <b>${items[0].n} (${inr(items[0].v)})</b>${M.fixedRent&&items[0].n!=="Rent"?`; rent is ${inr(M.fixedRent)}, ${Math.round(M.fixedRent/M.fixed*100)}% of fixed costs`:""}. `:"")+
       (isFinite(M.keep)&&M.keep>0?`You need <b>${extra} more orders a day</b> (${beUp} in total) to stop losing. Without rent you would ${M.profit+M.fixedRent>=0?"be profitable at +"+inr(M.profit+M.fixedRent):"still lose "+inr(-(M.profit+M.fixedRent))}.`:"")
   }else{
     v=`<b>You earn ${inr(M.profit)} a month</b> after every cost, plus your own salary of ${inr(M.owner)}, so <b>${inr(M.cash)}</b> reaches your hand. `+
-      `You are ${M.o-beUp} order${M.o-beUp==1?"":"s"} a day above break-even. Every order a day you miss costs ${inr(M.keep*N(S.days))} a month; losing 20% of orders costs ${inr(0.2*M.o*N(S.days)*M.keep)}.`
+      `You are ${M.o-beUp} order${M.o-beUp==1?"":"s"} a day above break-even. Every order a day you miss costs ${inr(M.keep*DAYS())} a month; losing 20% of orders costs ${inr(0.2*M.o*DAYS()*M.keep)}.`
   }
   v+=` Against your plan of ${S.plan}/day this level is <b class="${hit<0?"neg":"pos"}">${inr(hit,true)}</b> a month.`;
   const vb=$("verdict");vb.className="verdict "+(bad?"bad":"good");vb.innerHTML=v;
   $("whySub").textContent=`${S.orders} orders a day × ${S.days} days = ${(M.m).toLocaleString("en-IN")} orders a month`;
 
   // waterfall
-  const rowsW=[["Sales",M.sales,"#E8456B","+"],["Food & packaging",-M.food,"#C0392B"]];
-  if(M.pct)rowsW.push(["Rent ("+S.rent+"% of sales)",-M.rentAmt,"#C99A1E"]);
-  if(M.fixedRent)rowsW.push(["Rent",-M.fixedRent,"#C99A1E"]);
-  const w1=rowsW.concat([["Left after food"+(M.pct?" & rent":""),kept-M.fixedRent*0-(M.fixedRent?M.fixedRent*0:0),"#1E8449","sum"]]);
-  // restructure: show left before fixed costs, then each fixed cost, then profit
   const arr=[["Sales",M.sales,"#E8456B"],["− Food & packaging",-M.food,"#C0392B"]];
   if(M.pct)arr.push(["− Rent "+S.rent+"%",-M.rentAmt,"#C99A1E"]);
   arr.push(["= Left to cover fixed costs",kept,"#1E8449","sum"]);
@@ -284,8 +397,8 @@ function update(){
   const fx=M.fixed||1;
   $("chips").innerHTML=
    chip("₹"+M.keep.toFixed(2),"you keep per order"+(M.pct?" (after rent %)":""))+
-   chip(inr(M.fixed/N(S.days)),"fixed cost to cover each day")+
-   chip(inr(M.profit/N(S.days),true),"profit / loss per day")+
+   chip(inr(M.fixed/DAYS()),"fixed cost to cover each day")+
+   chip(inr(M.profit/DAYS(),true),"profit / loss per day")+
    chip(inr(M.profit*12,true),"per year at this pace");
 
   // chart
@@ -303,10 +416,11 @@ function update(){
   let L=`<table><tr><th>Orders / day</th><th>Sales / month</th><th>Profit / month</th><th>Hit vs plan</th><th>Funding back</th></tr>`;
   const lv=[];for(let o=50;o<=400;o+=25)lv.push(o);
   if(!lv.includes(+S.orders))lv.push(+S.orders);lv.sort((a,b)=>a-b);
-  lv.forEach(o=>{const m=model(o);const h=(o-N(S.plan))*N(S.days)*m.keep;
+  lv.forEach(o=>{const m=model(o);const h=(o-N(S.plan))*DAYS()*m.keep;
     L+=`<tr class="${o==+S.orders?"hl":""}"><td>${o}${o==+S.orders?" ◀":""}</td><td>${inr(m.sales)}</td><td class="${m.profit<0?"neg":"pos"}">${inr(m.profit,true)}</td><td class="${h<0?"neg":"pos"}">${inr(h,true)}</td><td>${backTxt(back(m.profit))}</td></tr>`});
   $("ladder").innerHTML=L+"</table>";
 
+  mixView();
   year();
 }
 function kpi(v,l,s,c){return `<div class="kpi ${c}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`}
